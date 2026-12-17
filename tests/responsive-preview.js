@@ -30,7 +30,7 @@ const refresh = () => {
   // allow-same-origin 미지정: 프레임 내부 localStorage 읽기와 쓰기는 SecurityError 발생.
   if (blocked.checked) preview.setAttribute('sandbox', 'allow-scripts');
   else preview.removeAttribute('sandbox');
-  preview.src = '../index.html';
+  preview.src = `../index.html?preview=${Date.now()}`; // 직전 배포 캐시와 구분
 };
 blocked.addEventListener('change', refresh);
 document.querySelector('#reset').addEventListener('click', refresh);
