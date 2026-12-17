@@ -8,7 +8,7 @@ HTML, CSS, JavaScript만으로 만든 반응형 자기소개 웹사이트입니�
 - GitHub ID: `kksdooly9-cell`
 - 제출 대상 저장소: [kksdooly9-cell/first-webpage](https://github.com/kksdooly9-cell/first-webpage)
 - GitHub Pages 실제 주소: https://kksdooly9-cell.github.io/first-webpage/
-- 배포 상태: 2026-12-17 실제 GitHub Pages 접속 확인. 최신 보완 커밋 배포의 기능 검증과 캡처는 아래 및 logs/에 기록합니다.
+- 배포 상태: 2026-12-17 실제 GitHub Pages 접속 확인. 최신 소스 배포 성공(Success) 및 실제 카드·폼·테마 등을 브라우저에서 확인했습니다. 상세 내용은 [평가 보완 검증 결과](logs/review-verification.md)에 기록했습니다.
 - 로컬 폴더: `C:\Users\kang\first1` (한글 탐색기에서 C:\사용자\kang\first1)
 
 ## 1. 프로젝트 구조
@@ -26,8 +26,15 @@ first1/
 │   ├── screenshot-mobile.jpg   # 실제 모바일 폭 검증 화면
 │   ├── screenshot-dark.jpg     # 다크 모드 화면
 │   ├── screenshot-mobile-menu.jpg
-│   └── screenshot-api-test.jpg # 모의 API 검증 화면
+│   ├── screenshot-api-test.jpg # 모의 API 검증 화면
+│   ├── breakpoint-390-verified.jpg  # 평가 보완: 모바일
+│   ├── breakpoint-768-verified.jpg  # 평가 보완: 태블릿
+│   ├── breakpoint-1024-verified.jpg # 평가 보완: 데스크톱
+│   ├── storage-blocked-dark.jpg / storage-blocked-reload.jpg
+│   ├── api-success-live.jpg
+│   └── form-success-final.jpg / form-errors-final.jpg
 ├── logs/
+│   ├── review-verification.md  # 평가 보완 실측·실제 배포 검증
 │   ├── work-log.md             # 실제 수행 작업 기록
 │   └── test-results.md         # 브라우저 검증 결과
 ├── tests/
@@ -90,7 +97,7 @@ first1/
 | 문의 폼 검사 | 빈 필드, 이메일 정규식, 오류 및 성공 메시지 |
 | GitHub API | 본인 ID 공개 저장소, 포크 제외, 로딩/성공/오류/빈 상태, 재시도 |
 | 상태 패턴 3개 이상 | 테마, API, 폼, 언어 필터 |
-| README 및 증빙 | 이 파일 및 images/와 logs/ |
+| README 및 증빙 | 이 파일 및 images/와 logs/review-verification.md |
 | GitHub Pages | GitHub 저장소 main 및 실제 Pages 주소 확인; 최신 검증 결과는 logs/ 참조 |
 
 ## 5. 평가 의견 반영 및 반응형 비교
@@ -99,7 +106,7 @@ first1/
 
 | 평가 의견 | 이번 보완 내용 | 확인 위치 |
 |---|---|---|
-| #1 모바일 화면 예시 분리, 브레이크포인트 비교 캡처 | 390px 모바일, 768px 태블릿, 1024px 데스크톱 비교. 경계 직전(767/1023px)과 소형 모바일 320px도 확인 | 아래 반응형 실습 및 `images/evidence/`, `logs/` |
+| #1 모바일 화면 예시 분리, 브레이크포인트 비교 캡처 | 390px 모바일, 768px 태블릿, 1024px 데스크톱 비교. 경계 직전(767/1023px)과 소형 모바일 320px도 확인 | 아래 반응형 비교 이미지와 `logs/review-verification.md` |
 | #2 저장소 차단 환경 설명 간결화 | localStorage 차단 시에도 현재 화면 테마 전환은 가능하지만, 새로고침 시 저장되지 않아 시스템 기본 테마로 시작 | 아래 테마 절, `readTheme`, `renderTheme`, sandbox 검증 |
 | #3 상호작용 기능을 하나의 섹션으로 정리 | 햄버거 메뉴, 스크롤, 헤더, 맨 위 버튼, 애니메이션을 통합해 조건과 함수명 기록 | 7절 상호작용 |
 | 종합: 배포 최종 확인 | 실제 GitHub Pages에서 페이지 로딩, 프로필 이미지, 공개 저장소 API 카드 및 기능 확인 | 제출 정보 및 `logs/` |
@@ -172,6 +179,34 @@ first1/
 
 ## 8. 스크린샷 및 검증 증빙
 
+### 평가 보완: 최신 브레이크포인트 비교 (실제 Pages)
+
+390px, 768px, 1024px의 별도 브라우저 캡처입니다. 측정 패널의 프레임 폭과 문서폭, 적용된 메뉴와 Hero 방향을 확인할 수 있습니다.
+
+**모바일 390px** — 세로 배치, 햄버거 메뉴
+
+![모바일 390px 실제 비교](images/breakpoint-390-verified.jpg)
+
+**태블릿 768px** — 가로 배치, 일반 메뉴. 태블릿 제목 줄바꿈 개선. (미리보기에서 마지막 음절이 단독 줄로 표시되지 않도록 보완)
+
+![태블릿 768px 실제 비교](images/breakpoint-768-verified.jpg)
+
+**데스크톱 1024px** — 가로 배치, Hero 간격 70px
+
+![데스크톱 1024px 실제 비교](images/breakpoint-1024-verified.jpg)
+
+320~1440px 7개 폭의 실측 표와 실제 기능 검증 결과는 [logs/review-verification.md](logs/review-verification.md)에서 확인할 수 있습니다.
+
+### 평가 보완: 다크 모드 저장소 차단, API, 폼
+
+| 실제 검증 | 증빙 |
+|---|---|
+| 저장소 차단 상태의 테마 전환 / 새로고침 후 기본 테마 | [전환](images/storage-blocked-dark.jpg) / [새로고침](images/storage-blocked-reload.jpg) |
+| GitHub Pages 실제 API 성공 | [실제 first-webpage 카드](images/api-success-live.jpg) |
+| 정상 폼 제출 / 빈 폼 재제출 오류 | [폼 성공](images/form-success-final.jpg) / [빈 폼 오류](images/form-errors-final.jpg) |
+
+### 기존 검증 기록 (역사적 증빙)
+
 아래 이미지는 2026-12-17 로컬 테스트 당시 촬영한 화면입니다. 당시 GitHub 공개 API는 빈 배열을 반환했지만, 현재 저장소 상황을 의미하지는 않습니다. 카드 성공 화면은 모의 응답을 사용한 테스트로 실제 저장소 목록이 아닙니다.
 
 ### 이전 검증 이미지: 데스크톱 (라이트 모드)
@@ -200,7 +235,7 @@ python -m playwright install chromium
 python tests/check_mission.py
 ```
 
-로컬 자동 테스트는 GitHub API 응답만 모의 처리합니다. 브라우저가 설치돼 있어야 실행되며, 검증 결과는 `logs/automated-test-results.md`에 자동 기록됩니다. 실제 Pages 검증과 모의 테스트를 구분합니다.
+로컬 자동 테스트는 GitHub API 응답만 모의 처리합니다. 브라우저 설치가 필요합니다. 이번 작업 환경에서는 Chromium 실행 파일이 없어 자동 테스트를 완료하지 못했으며, 실제 Pages를 별도로 검증했습니다. 자동 테스트 실행이 모두 성공하면 결과는 `logs/automated-test-results.md`에 자동 기록됩니다. 실제 Pages 검증과 모의 테스트를 구분합니다.
 
 ## 9. API 확인 및 문제 해결
 
