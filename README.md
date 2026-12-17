@@ -6,8 +6,8 @@ HTML, CSS, JavaScript만으로 만든 반응형 자기소개 웹사이트입니�
 
 - 이름: 강관식
 - GitHub ID: `kksdooly9-cell`
-- 제출 대상 저장소: [kksdooly9-cell/cody-pro](https://github.com/kksdooly9-cell/cody-pro)
-- GitHub Pages 예정 주소: https://kksdooly9-cell.github.io/cody-pro/
+- 제출 대상 저장소: [kksdooly9-cell/first-webpage](https://github.com/kksdooly9-cell/first-webpage)
+- GitHub Pages 예정 주소: https://kksdooly9-cell.github.io/first-webpage/
 - 배포 상태: GitHub 연결 재인증 대기 중. 저장소 업로드 및 Pages 공개 배포 확인 전입니다.
 - 로컬 폴더: `C:\Users\kang\first1` (한글 탐색기에서 C:\사용자\kang\first1)
 
