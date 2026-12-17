@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="웹 개발을 공부하는 강관식의 반응형 포트폴리오">
+  <title>강관식 | 포트폴리오</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <nav class="nav" aria-label="주 메뉴">
+      <a class="logo" href="#hero"><span class="logo-mark" aria-hidden="true">K</span> 강관식<span class="logo-dot">.</span></a>
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="#hero">홈</a></li>
+        <li><a href="#about">소개</a></li>
+        <li><a href="#skills">기술</a></li>
+        <li><a href="#projects">프로젝트</a></li>
+        <li><a href="#contact">연락하기</a></li>
+      </ul>
+      <div class="nav-buttons">
+        <button class="theme-toggle" type="button" aria-pressed="false">다크 모드</button>
+        <button class="hamburger" type="button" aria-label="메뉴 열기" aria-controls="nav-menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section id="hero" class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">WEB DEVELOPMENT · PORTFOLIO</p>
+        <h1>안녕하세요,<br>개발자 <span class="accent">강관식</span>입니다.</h1>
+        <p class="hero-description">쓰기 편한 화면을 만드는 걸 좋아해요.<br>작은 기능부터 하나씩 배우고, 끝까지 완성해 나갑니다.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#projects">프로젝트 보러 가기</a>
+          <a class="btn btn-outline" href="#contact">연락하기</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="code-window">
+          <div class="code-top"><span></span><span></span><span></span><span class="code-filename">portfolio.js</span></div>
+          <div class="code-body">
+            <span class="code-comment">// 하루씩 성장하는 개발자</span>
+            <p><span class="code-keyword">const</span> developer = {</p>
+            <p class="code-indent">name: <span class="code-string">'강관식'</span>,</p>
+            <p class="code-indent">learning: <span class="code-string">'Web'</span>,</p>
+            <p class="code-indent">goal: <span class="code-string">'끝까지 완성'</span></p>
+            <p>};</p>
+            <p class="code-comment code-last">build · learn · repeat</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section reveal">
+      <div class="section-heading"><p class="eyebrow">ABOUT</p><h2>저를 소개합니다</h2></div>
+      <div class="about-content">
+        <img class="profile-img" src="images/profile.jpg" alt="강관식의 이름 이니셜 K를 담은 프로필 아바타" width="400" height="400">
+        <div class="about-copy">
+          <h3>웹 개발을 공부하는 강관식입니다.</h3>
+          <p>작은 기능이라도 끝까지 완성하는 것을 목표로 하고 있어요. HTML로 내용을 구성하고, CSS로 화면을 디자인하며, JavaScript로 사용자와 소통하는 기능을 만들고 있습니다.</p>
+          <p>이번 미션에서는 반응형 웹페이지를 만들고 GitHub API를 연결하여 개발의 기본 원리를 익힙니다.</p>
+          <a class="text-link" href="https://github.com/kksdooly9-cell" target="_blank" rel="noopener noreferrer">GitHub 프로필 보기</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="section reveal">
+      <div class="section-heading"><p class="eyebrow">SKILLS</p><h2>학습 중인 기술</h2></div>
+      <ul class="skill-list">
+        <li><strong>HTML</strong><span>웹페이지의 구조와 의미</span></li>
+        <li><strong>CSS</strong><span>디자인과 반응형 레이아웃</span></li>
+        <li><strong>JavaScript</strong><span>이벤트와 화면 변화</span></li>
+        <li><strong>Git / GitHub</strong><span>버전 관리와 코드 공유</span></li>
+      </ul>
+    </section>
+
+    <section id="projects" class="section reveal">
+      <div class="section-heading"><p class="eyebrow">PROJECTS</p><h2>GitHub 프로젝트</h2><p>GitHub 공개 저장소를 실시간으로 불러옵니다.</p></div>
+      <div class="filter-bar" aria-label="프로젝트 언어 필터" hidden>
+        <label for="language-filter">사용 언어</label>
+        <select id="language-filter"><option value="">전체 언어</option></select>
+      </div>
+      <div class="project-list" aria-live="polite" aria-busy="true">
+        <div class="status"><div class="spinner" aria-hidden="true"></div><p>프로젝트를 불러오는 중이에요...</p></div>
+      </div>
+      <a class="text-link project-profile" href="https://github.com/kksdooly9-cell/cody-pro" target="_blank" rel="noopener noreferrer">미션 저장소 cody-pro 보기</a>
+    </section>
+
+    <section id="contact" class="section reveal">
+      <div class="section-heading"><p class="eyebrow">CONTACT</p><h2>연락하기</h2><p>문의 양식에 이름, 이메일, 메시지를 입력해 주세요. 이 미션의 양식은 입력 검증용이며 실제 발송되지 않습니다.</p></div>
+      <form class="contact-form" novalidate>
+        <div class="form-group">
+          <label for="name">이름</label>
+          <input id="name" name="name" type="text" autocomplete="name" placeholder="이름을 입력하세요" required aria-describedby="name-error">
+          <p class="error-message" id="name-error" aria-live="polite"></p>
+        </div>
+        <div class="form-group">
+          <label for="email">이메일</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="hello@example.com" required aria-describedby="email-error">
+          <p class="error-message" id="email-error" aria-live="polite"></p>
+        </div>
+        <div class="form-group">
+          <label for="message">메시지</label>
+          <textarea id="message" name="message" placeholder="남기고 싶은 이야기를 적어 주세요." required aria-describedby="message-error"></textarea>
+          <p class="error-message" id="message-error" aria-live="polite"></p>
+        </div>
+        <button type="submit" class="btn">보내기</button>
+        <p class="success-message" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 강관식. All rights reserved.</p>
+    <ul class="social-links">
+      <li><a href="https://github.com/kksdooly9-cell" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="mailto:hello@example.com">Email (예시 주소)</a></li>
+    </ul>
+  </footer>
+  <button class="scroll-top" type="button" aria-label="맨 위로 가기">↑</button>
+</body>
+</html>
