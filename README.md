@@ -8,7 +8,7 @@ HTML, CSS, JavaScript만으로 만든 반응형 자기소개 웹사이트입니�
 - GitHub ID: `kksdooly9-cell`
 - 제출 대상 저장소: [kksdooly9-cell/first-webpage](https://github.com/kksdooly9-cell/first-webpage)
 - GitHub Pages 예정 주소: https://kksdooly9-cell.github.io/first-webpage/
-- 배포 상태: GitHub 연결 재인증 대기 중. 저장소 업로드 및 Pages 공개 배포 확인 전입니다.
+- 배포 상태: GitHub main 브랜치 업로드 확인됨. GitHub Pages 공개 배포 여부는 별도 확인 필요합니다.
 - 로컬 폴더: `C:\Users\kang\first1` (한글 탐색기에서 C:\사용자\kang\first1)
 
 ## 1. 프로젝트 구조
@@ -60,7 +60,7 @@ first1/
 | 비동기 처리 | fetch, async/await, try/catch, response.ok |
 | 상태 저장 | localStorage, data-theme |
 | 스크롤 애니메이션 | IntersectionObserver |
-| 배포 | Git / GitHub / GitHub Pages (배포 작업 대기) |
+| 배포 | Git / GitHub 업로드 완료 / GitHub Pages 공개 배포 확인 전 |
 
 ## 4. 미션 요구사항 체크리스트
 
@@ -85,7 +85,7 @@ first1/
 | GitHub API | 본인 ID 공개 저장소, 포크 제외, 로딩/성공/오류/빈 상태, 재시도 |
 | 상태 패턴 3개 이상 | 테마, API, 폼, 언어 필터 |
 | README 및 증빙 | 이 파일 및 images/와 logs/ |
-| GitHub Pages | 소스 준비 완료, 계정 연결 및 배포 확인 필요 |
+| GitHub Pages | GitHub 저장소 업로드 완료, Pages 공개 배포 및 기능 확인 필요 |
 
 ## 5. 기준값
 
@@ -114,7 +114,7 @@ first1/
 
 ## 7. 스크린샷
 
-2026-12-17 기준 실제 로컬 브라우저에서 확인한 화면입니다. GitHub 공개 API가 빈 배열을 응답했으므로 실화면은 빈 상태를 표시합니다. 카드 성공 화면은 모의 응답임을 화면에 별도 표시했습니다.
+아래 이미지는 2026-12-17 로컬 테스트 당시 촬영한 화면입니다. 당시 GitHub 공개 API는 빈 배열을 반환했지만, 현재 저장소 상황을 의미하지는 않습니다. 카드 성공 화면은 모의 응답을 사용한 테스트로 실제 저장소 목록이 아닙니다.
 
 ### 데스크톱 (라이트 모드)
 ![데스크톱 화면](images/screenshot-desktop.jpg)
@@ -137,6 +137,7 @@ first1/
 - 정상적인 공개 저장소가 있으면 카드에 이름, 설명, 언어, 별 개수, GitHub 링크가 표시됩니다.
 - 빈 배열 또는 포크를 제외하고 표시할 저장소가 없으면 '표시할 프로젝트가 없습니다.'라고 표시합니다.
 - 인터넷 또는 요청 제한으로 실패하면 오류 문구와 '다시 시도'가 표시됩니다.
+
 - 비인증 API의 기본 요청 제한은 시간당 60회입니다. 반복 새로고침을 피하고 HTTP 403/429가 발생하면 요청 제한 및 네트워크를 확인하세요.
 - CSS/JS가 적용되지 않으면 Network 탭으로 파일의 404 여부를 확인하세요. 경로 대소문자도 일치해야 합니다.
 - 개인 인증 토큰 및 비밀번호는 HTML, JS, README에 기록하지 않습니다.
@@ -146,7 +147,7 @@ first1/
 ### GitHub 웹에서 올리기 (초보자 권장)
 
 1. https://github.com 에서 `kksdooly9-cell` 계정으로 로그인합니다.
-2. `cody-pro` 저장소를 엽니다. 없다면 사용자 계정으로 생성합니다. 무료 GitHub Pages를 공개 배포하려면 공개 저장소가 필요할 수 있으므로 공개 범위를 직접 확인합니다.
+2. `first-webpage` 저장소를 엽니다. 없다면 사용자 계정으로 생성합니다. 무료 GitHub Pages를 공개 배포하려면 공개 저장소가 필요할 수 있으므로 공개 범위를 직접 확인합니다.
 3. 저장소에 기존 파일이 있으면 먼저 백업하고, **Add file → Upload files**에서 first1 폴더 자체가 아니라 그 안의 파일과 폴더를 올립니다.
 4. 기존 같은 이름의 파일과 충돌하면 바로 덮어쓰지 말고 기존 README/index.html 등 보존 여부를 결정합니다.
 5. 저장소 루트에 index.html이 있는지 확인하고 Commit changes를 누릅니다.

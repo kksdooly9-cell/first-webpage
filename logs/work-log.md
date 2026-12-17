@@ -25,3 +25,8 @@
 - 사용자 PC의 C:\Users\kang\first1에 압축 풀기.
 - 사용자 GitHub 인증을 완료하고 지정 저장소에 업로드.
 - Pages 배포 후 실제 URL 및 모든 기능 최종 확인.
+
+## 추가 검증 및 정정 (2026-12-17 20:32:33)
+- 공식 제출 저장소: https://github.com/kksdooly9-cell/first-webpage
+- 기존 기록의 GitHub 인증/업로드 대기는 당시 상황이며, 이후 main 브랜치 push가 완료되었음.
+- GitHub Pages 공개 배포 및 브라우저 기능의 최종 재검증은 별도로 수행해야 함.

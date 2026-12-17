@@ -18,7 +18,7 @@ Thread(target=server.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{server.server_port}/'
 pattern = 'https://api.github.com/users/kksdooly9-cell/repos?**'
 fixture = [
-    dict(name='cody-pro', description='테스트용 예시 데이터 (실제 GitHub 응답 아님)', language='HTML', html_url='https://github.com/kksdooly9-cell/cody-pro', stargazers_count=0, fork=False),
+    dict(name='first-webpage', description='테스트용 예시 데이터 (실제 GitHub 응답 아님)', language='HTML', html_url='https://github.com/kksdooly9-cell/first-webpage', stargazers_count=0, fork=False),
     dict(name='test-css', description='CSS 필터 검증용 가상 항목', language='CSS', html_url='https://github.com/kksdooly9-cell', stargazers_count=0, fork=False),
     dict(name='test-js', description='JavaScript 필터 검증용 가상 항목', language='JavaScript', html_url='https://github.com/kksdooly9-cell', stargazers_count=0, fork=False),
     dict(name='excluded-fork', description='포크 제외 검증용', language='HTML', html_url='https://github.com/kksdooly9-cell', stargazers_count=0, fork=True),
