@@ -30,3 +30,14 @@
 - 공식 제출 저장소: https://github.com/kksdooly9-cell/first-webpage
 - 기존 기록의 GitHub 인증/업로드 대기는 당시 상황이며, 이후 main 브랜치 push가 완료되었음.
 - GitHub Pages 공개 배포 및 브라우저 기능의 최종 재검증은 별도로 수행해야 함.
+
+## 평가 보완 작업 (2026-12-17)
+- 현재 연결된 저장소 및 main 브랜치, 사용자가 PowerShell에서 확인한 origin을 대조해 first-webpage를 확인.
+- 원본 Pages에 접속하여 실제 API 카드 first-webpage와 프로필 이미지 로딩 확인.
+- 평가 #1~3에 해당하는 브레이크포인트 비교 도구, localStorage 차단 안내, 상호작용 통합 설명 작성.
+- 문의 폼 연속 제출 시 이전 성공 안내를 지우도록 보완. 루트 호환 main.js도 원본과 동일하게 갱신.
+- Playwright 검증 범위 확대 및 Node.js 문법 검사 수행. 현재 작업 환경은 Chromium 실행 파일이 없어 자동 테스트 실행은 실패했으며 실제 Pages 검증을 별도로 기록한다.
+- 반응형 비교 결과 7개 폭에서 가로 넘침 없음. 768px에서 제목 마지막 음절 줄바꿈을 개선하고 캐시 갱신을 위해 CSS/JS에 버전 쿼리를 추가.
+- GitHub main 커밋 1583672(비교/테스트), e7ef2f0(문의 폼), bd34f29(CSS), 770a036(README/루트 파일), d82bb0c(비교 도구 캐시 갱신).
+- 실제 최신 배포 버전 확인 및 테스트 결과는 review-verification.md 참조.
+- 최신 비교 도구로 모든 폭 재확인. 390/768/1024px 브레이크포인트 및 저장 차단/실제 API/폼 화면 8종을 GitHub images/에 커밋(0448a59).
