@@ -7,8 +7,8 @@ HTML, CSS, JavaScript만으로 만든 반응형 자기소개 웹사이트입니�
 - 이름: 강관식
 - GitHub ID: `kksdooly9-cell`
 - 제출 대상 저장소: [kksdooly9-cell/first-webpage](https://github.com/kksdooly9-cell/first-webpage)
-- GitHub Pages 예정 주소: https://kksdooly9-cell.github.io/first-webpage/
-- 배포 상태: GitHub main 브랜치 업로드 확인됨. GitHub Pages 공개 배포 여부는 별도 확인 필요합니다.
+- GitHub Pages 실제 주소: https://kksdooly9-cell.github.io/first-webpage/
+- 배포 상태: 2026-12-17 실제 GitHub Pages 접속 확인. 최신 보완 커밋 배포의 기능 검증과 캡처는 아래 및 logs/에 기록합니다.
 - 로컬 폴더: `C:\Users\kang\first1` (한글 탐색기에서 C:\사용자\kang\first1)
 
 ## 1. 프로젝트 구조
@@ -31,10 +31,16 @@ first1/
 │   ├── work-log.md             # 실제 수행 작업 기록
 │   └── test-results.md         # 브라우저 검증 결과
 ├── tests/
-│   └── check_mission.py        # 선택 자동화 테스트(사이트 실행에는 불필요)
+│   ├── check_mission.py        # 선택 Playwright 자동 테스트
+│   ├── responsive-preview.html # 브레이크포인트 비교 및 저장소 차단 실습
+│   ├── responsive-preview.css  # 검증 페이지 전용 CSS
+│   └── responsive-preview.js   # 폭 측정 및 sandbox 설정
 ├── .vscode/
 │   └── extensions.json         # Live Server 추천
 ├── .nojekyll                   # 정적 GitHub Pages 지원
+├── main.js / style.css         # 이전 업로드 호환 복사본; 원본과 동일
+├── check_mission.py            # tests/check_mission.py 실행용 진입점
+├── extensions.json             # 이전 호환 복사본
 └── README.md
 ```
 
@@ -60,7 +66,7 @@ first1/
 | 비동기 처리 | fetch, async/await, try/catch, response.ok |
 | 상태 저장 | localStorage, data-theme |
 | 스크롤 애니메이션 | IntersectionObserver |
-| 배포 | Git / GitHub 업로드 완료 / GitHub Pages 공개 배포 확인 전 |
+| 배포 | Git / GitHub 업로드 완료 / GitHub Pages 실제 주소 접속 확인 |
 
 ## 4. 미션 요구사항 체크리스트
 
@@ -85,9 +91,30 @@ first1/
 | GitHub API | 본인 ID 공개 저장소, 포크 제외, 로딩/성공/오류/빈 상태, 재시도 |
 | 상태 패턴 3개 이상 | 테마, API, 폼, 언어 필터 |
 | README 및 증빙 | 이 파일 및 images/와 logs/ |
-| GitHub Pages | GitHub 저장소 업로드 완료, Pages 공개 배포 및 기능 확인 필요 |
+| GitHub Pages | GitHub 저장소 main 및 실제 Pages 주소 확인; 최신 검증 결과는 logs/ 참조 |
 
-## 5. 기준값
+## 5. 평가 의견 반영 및 반응형 비교
+
+첨부 평가표에 표시된 1~3번은 모두 PASS이나 세부 설명 및 증빙 보완을 요청받았습니다. 종합평가에서 언급한 배포 최종 확인도 진행했습니다. 4~15번의 개별 의견은 첨부 화면에 보이지 않아 아래는 원본 안내서의 전체 요구사항을 기준으로 추가 검토한 결과입니다.
+
+| 평가 의견 | 이번 보완 내용 | 확인 위치 |
+|---|---|---|
+| #1 모바일 화면 예시 분리, 브레이크포인트 비교 캡처 | 390px 모바일, 768px 태블릿, 1024px 데스크톱 비교. 경계 직전(767/1023px)과 소형 모바일 320px도 확인 | 아래 반응형 실습 및 `images/evidence/`, `logs/` |
+| #2 저장소 차단 환경 설명 간결화 | localStorage 차단 시에도 현재 화면 테마 전환은 가능하지만, 새로고침 시 저장되지 않아 시스템 기본 테마로 시작 | 아래 테마 절, `readTheme`, `renderTheme`, sandbox 검증 |
+| #3 상호작용 기능을 하나의 섹션으로 정리 | 햄버거 메뉴, 스크롤, 헤더, 맨 위 버튼, 애니메이션을 통합해 조건과 함수명 기록 | 7절 상호작용 |
+| 종합: 배포 최종 확인 | 실제 GitHub Pages에서 페이지 로딩, 프로필 이미지, 공개 저장소 API 카드 및 기능 확인 | 제출 정보 및 `logs/` |
+
+### 모바일 퍼스트 및 화면 폭별 비교
+
+| 폭 기준 | 메뉴 | Hero / About | 섹션 및 카드 배치 |
+|---|---|---|---|
+| 320~767px | 햄버거 버튼, 메뉴 숨김(열기 가능) | 세로 배치 | 좌우 16px, 카드 Grid는 실제 공간에 따라 1~2열 |
+| 768~1023px | 가로 일반 메뉴, 햄버거 숨김 | 가로 배치 | 좌우 32px, 카드 Grid 자동 배치 |
+| 1024px 이상 | 가로 일반 메뉴, 메뉴 간격 20px | 가로 배치, Hero 간격 70px | 섹션 세로 여백 80px, 카드 간격 24px |
+
+[실제 사이트 반응형 비교 도구](https://kksdooly9-cell.github.io/first-webpage/tests/responsive-preview.html)에서 폭을 선택하면 같은 `index.html`을 프레임에 표시하고, 브라우저 실측값과 가로 넘침 여부를 표시합니다. 스크롤바 폭만큼 문서 내용폭이 프레임 폭보다 작을 수 있습니다. 이미지 크기가 아니라 CSS 미디어 쿼리 `768px` 및 `1024px`가 적용되는 시점을 비교합니다. 화면 폭에 따라 Grid가 카드를 자동 배치하며 실제 카드 개수에 따라 열 수는 달라집니다.
+
+## 6. 기준값
 
 | 항목 | 기준 |
 |---|---|
@@ -100,26 +127,57 @@ first1/
 | API 정렬 | 최근 업데이트순, 최대 100개/페이지, 다음 페이지 있으면 이어서 요청 |
 | 테마 저장 키 | theme |
 
-## 6. 핵심 동작 원리
+## 7. 상호작용과 핵심 상태 흐름 (통합)
 
 ```text
 사용자 이벤트 → 상태 변경 → DOM 업데이트
 ```
 
-- 테마: 버튼 클릭 → theme 값 변경 → localStorage 저장 → renderTheme() 호출 → html의 data-theme 속성과 버튼 글자 변경.
-- GitHub: 페이지 열기/다시 시도 → setProjectState({status: 'loading'}) → fetch/await → success/error/empty 상태 확정 → renderProjects() 호출 → 카드 또는 안내 표시.
-- 폼: 입력/제출 → checkField()가 검사 결과 계산 → classList 및 textContent로 오류 표시/숨김 → 모든 필드 통과 시 성공 문구 표시.
-- 필터(보너스): 사용 언어 변경 → filter 상태 변경 → filter()+map() → 해당 카드 목록 다시 렌더링.
-- 시스템 다크 모드(보너스): 저장된 값이 없으면 prefers-color-scheme 확인.
+### 7-1. 메뉴, 스크롤, 헤더 및 애니메이션
 
-## 7. 스크린샷
+| 사용자 행동 / 조건 | 상태 변경·핵심 함수 | 결과 화면 및 검증 방법 |
+|---|---|---|
+| 모바일 햄버거 클릭 | `classList.toggle('active')`, `updateMenuButton` | 세로 메뉴 열림/닫힘, `aria-expanded` 갱신 |
+| 메뉴 링크 클릭 또는 Esc | `closeMenu`, `scrollIntoView` | 링크 섹션으로 부드럽게 이동, 모바일 메뉴 자동 닫힘; Esc는 버튼 포커스 복귀 |
+| 768px 경계 넘김 | `matchMedia`의 change 이벤트, `closeMenu` | 화면 너비 변경 후 이전 모바일 열린 상태 제거 |
+| 스크롤 60px 이상 | `updateScroll` → `.header.scrolled` | 고정 헤더에 배경·그림자 표시, 상단 복귀 시 제거 |
+| 스크롤 300px 이상 | `updateScroll` → `.scroll-top.show` | 맨 위로 버튼 표시; 클릭하면 `scrollTo({top: 0})`, 300px 미만에서 숨김 |
+| 섹션이 화면에 진입 | `IntersectionObserver`의 threshold 0.2, `classList.add('show')`, `unobserve` | About 등 콘텐츠가 한 번 부드럽게 나타남 |
+
+`prefers-reduced-motion: reduce` 환경에서는 이동 애니메이션 및 등장 효과를 줄여 콘텐츠를 바로 읽을 수 있습니다.
+
+### 7-2. 다크 모드
+
+- 버튼 클릭 → `theme` 변경 → `localStorage.setItem('theme', theme)` → `renderTheme()` → `<html data-theme>` 및 버튼 문구·`aria-pressed` 갱신.
+- 페이지 재실행: `readTheme()`에서 저장된 light/dark를 불러오고, 저장값이 없으면 `prefers-color-scheme`으로 초기값을 정합니다.
+- **저장소가 차단되면 현재 페이지에서 테마 전환은 가능하지만 새로고침 후에는 유지되지 않고 시스템 기본 테마로 시작합니다.**
+- 비교 도구의 `localStorage 차단 실습` 옵션은 sandbox로 실제 접근 차단 환경을 만듭니다. 다크 모드 클릭 → 프레임 새로고침 → 시스템 기본 테마 복귀를 확인할 수 있습니다.
+
+### 7-3. GitHub API 및 언어 필터
+
+페이지 열기/재시도 → `setProjectState({status: 'loading'})` → `fetch/await` → `response.ok` 확인, 포크 제외, 다음 페이지 취합 → `success/error/empty` → `renderProjects()`.
+
+| 상태 | 표시 | 확인 방법 |
+|---|---|---|
+| loading | 스피너 및 로딩 글자 | F12 Network를 느리게 설정 후 새로고침 |
+| success | 저장소 이름, 설명, 언어, 별 수, 링크 | 온라인 상태에서 실제 공개 저장소 확인 |
+| error | 오류 안내 및 다시 시도 버튼 | F12 Network → Offline 후 새로고침; Online 복구 후 재시도 |
+| empty | 표시할 프로젝트 없음 안내 | 자동 테스트의 빈 배열 모의 응답 |
+
+보너스 언어 필터: 사용 언어 선택 → `filter` 상태 변경 → `filter()+map()` → 해당 카드 목록 다시 렌더링. 실제 프로젝트 데이터는 GitHub 공개 API에서만 가져옵니다. 모의 데이터는 테스트 코드에만 있습니다.
+
+### 7-4. 문의 폼
+
+입력/제출 → `checkField()`로 필수 입력 및 이메일 형식 검사 → `classList`·`textContent`로 오류 갱신 → 정상 입력 시 성공 문구 및 폼 초기화. 첫 번째 잘못된 입력 칸에 포커스를 이동합니다. 연속 제출 시 이전 성공 안내가 남지 않게 초기화하도록 개선했습니다. 이메일은 실제 전송되지 않습니다.
+
+## 8. 스크린샷 및 검증 증빙
 
 아래 이미지는 2026-12-17 로컬 테스트 당시 촬영한 화면입니다. 당시 GitHub 공개 API는 빈 배열을 반환했지만, 현재 저장소 상황을 의미하지는 않습니다. 카드 성공 화면은 모의 응답을 사용한 테스트로 실제 저장소 목록이 아닙니다.
 
-### 데스크톱 (라이트 모드)
+### 이전 검증 이미지: 데스크톱 (라이트 모드)
 ![데스크톱 화면](images/screenshot-desktop.jpg)
 
-### 모바일 (390px 프레임, 스크롤바 제외 내용폭 375px)
+### 이전 검증 이미지: 모바일 (390px 프레임, 스크롤바 제외 내용폭 375px)
 ![모바일 화면](images/screenshot-mobile.jpg)
 
 ### 모바일 햄버거 메뉴
@@ -132,7 +190,19 @@ first1/
 아래 스크린샷은 가상의 저장소 목록을 이용한 테스트입니다. 실제 계정의 프로젝트 목록으로 오인하지 마세요.
 ![API 테스트 카드](images/screenshot-api-test.jpg)
 
-## 8. API 확인 및 문제 해결
+### 검증 재현 방법
+
+Windows에서 선택 자동 테스트를 실행할 경우 (웹사이트 본체 실행에는 필요 없음):
+
+```powershell
+python -m pip install playwright
+python -m playwright install chromium
+python tests/check_mission.py
+```
+
+로컬 자동 테스트는 GitHub API 응답만 모의 처리합니다. 브라우저가 설치돼 있어야 실행되며, 검증 결과는 `logs/automated-test-results.md`에 자동 기록됩니다. 실제 Pages 검증과 모의 테스트를 구분합니다.
+
+## 9. API 확인 및 문제 해결
 
 - 정상적인 공개 저장소가 있으면 카드에 이름, 설명, 언어, 별 개수, GitHub 링크가 표시됩니다.
 - 빈 배열 또는 포크를 제외하고 표시할 저장소가 없으면 '표시할 프로젝트가 없습니다.'라고 표시합니다.
@@ -142,9 +212,22 @@ first1/
 - CSS/JS가 적용되지 않으면 Network 탭으로 파일의 404 여부를 확인하세요. 경로 대소문자도 일치해야 합니다.
 - 개인 인증 토큰 및 비밀번호는 HTML, JS, README에 기록하지 않습니다.
 
-## 9. GitHub 제출 및 Pages 배포
+## 10. GitHub 제출 및 Pages 배포
 
-### GitHub 웹에서 올리기 (초보자 권장)
+### 기존 first1 폴더에서 최신 보완 내용 받기 (PowerShell)
+
+```powershell
+cd C:\Users\kang\first1
+git remote -v
+git status
+git pull --ff-only origin main
+git status
+git log -1 --oneline
+```
+
+`origin`이 `https://github.com/kksdooly9-cell/first-webpage.git`인지 확인하세요. 수정 중이거나 충돌 가능성이 있는 파일이 있으면 먼저 보존하고 `git pull`을 중단합니다. `--force`나 `reset --hard`로 기존 파일을 지우지 않습니다.
+
+### GitHub 웹에서 올리기 (새 수정 시)
 
 1. https://github.com 에서 `kksdooly9-cell` 계정으로 로그인합니다.
 2. `first-webpage` 저장소를 엽니다. 없다면 사용자 계정으로 생성합니다. 무료 GitHub Pages를 공개 배포하려면 공개 저장소가 필요할 수 있으므로 공개 범위를 직접 확인합니다.
@@ -157,7 +240,7 @@ first1/
 
 저장소에 이미 파일이 있다면 기존 이력을 지우는 `git push --force`는 사용하지 마세요.
 
-## 10. 과제 발표에서 설명할 질문과 답변
+## 11. 과제 발표에서 설명할 질문과 답변
 
 1. **왜 시맨틱 태그를 사용했나요?** header, nav, main, section, article, footer로 역할을 구분하면 브라우저·검색엔진·보조기술과 개발자가 내용의 구조를 이해하기 쉽습니다.
 2. **Flexbox와 Grid의 차이는?** Flexbox는 한 축을 중심으로 정렬하기에 적합해 메뉴에 사용했습니다. Grid는 행과 열을 동시에 배치하기에 적합해 프로젝트 카드에 사용했습니다.
@@ -166,10 +249,10 @@ first1/
 5. **fetch의 상태 처리 방법은?** 요청 전 로딩, 응답이 성공한 경우 카드 또는 빈 상태, HTTP 오류나 예외가 발생한 경우 오류+재시도 화면을 보여줍니다.
 6. **이벤트→상태→화면 업데이트 예시는?** 다크 모드 버튼 클릭으로 theme 값을 변경하고 localStorage에 저장한 뒤 data-theme과 버튼 글자를 갱신합니다.
 
-## 11. 수정 시 유의사항
+## 12. 수정 시 유의사항
 
 - 안내서에 이름 외 개인 정보와 실사진/실제 이메일이 제공되지 않아 K 이니셜 아바타와 예시 이메일을 사용했습니다. 실제 공개할 프로필 이미지와 이메일이 있다면 profile.jpg와 footer 링크를 변경하세요.
 - 문의 폼은 유효성 검증과 성공 문구 실습입니다. 이메일을 실제 전송하는 보너스 과제는 개인정보 및 외부 서비스 계정이 필요해 구현하지 않았습니다.
 - GitHub에 공개되면 페이지의 이름과 프로필이 다른 사용자에게 보일 수 있으므로 내용을 검토하세요.
 - 본 프로젝트는 안내서의 UI 흐름을 충실하게 구현하고, 색상/배치 및 일부 설명 문구는 가독성을 위해 독자적으로 구성했습니다.
-- 실제 배포가 끝나면 GitHub Pages 주소에서 데스크톱/모바일/다크 모드 및 API를 다시 검증하여 최종 스크린샷을 교체하세요.
+- `css/style.css`와 `js/main.js`가 원본입니다. 저장소 루트의 동일 이름 호환 복사본을 함께 유지할 경우 원본과 동기화하세요. 검증 도구의 CSS/JS는 실제 사이트 로딩에 관여하지 않습니다.

@@ -128,6 +128,8 @@ form.addEventListener('input', (event) => {
 });
 form.addEventListener('submit', (event) => {
   event.preventDefault();
+  // 연속 제출에서 이전 성공 안내가 남지 않도록 초기화한다.
+  successMessage.textContent = '';
   const { name, email, message } = form.elements;
   const fields = [name, email, message];
   const results = fields.map(checkField);

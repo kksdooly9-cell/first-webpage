@@ -66,7 +66,7 @@ section { scroll-margin-top: calc(var(--header-height) + 16px); }
 .hero { max-width: 1160px; min-height: 100svh; padding: calc(var(--header-height) + 52px) var(--space-m) 64px; margin: auto; display: flex; flex-direction: column; justify-content: center; gap: 44px; }
 .hero-content { flex: 1; }
 .eyebrow { color: var(--color-primary); font-size: .875rem; letter-spacing: .11em; font-weight: 800; margin-bottom: 12px; }
-.hero h1 { font-size: clamp(2.15rem, 5.2vw, 4rem); line-height: 1.28; letter-spacing: -.06em; }
+.hero h1 { font-size: clamp(2.15rem, 5.2vw, 4rem); line-height: 1.28; letter-spacing: -.06em; word-break: keep-all; }
 .hero-description { margin-top: 24px; color: var(--color-sub); font-size: 1.08rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 20px; border: 1px solid transparent; color: var(--color-primary-ink); background: var(--color-primary); border-radius: 10px; font-weight: 750; transition: transform .2s, box-shadow .2s; }
@@ -141,6 +141,7 @@ textarea { min-height: 150px; resize: vertical; }
   .nav-menu a { padding: 8px; font-size: .9rem; white-space: nowrap; }
   .hamburger { display: none; }
   .hero { flex-direction: row; align-items: center; padding-inline: var(--space-l); min-height: 76vh; }
+  .hero h1 { font-size: clamp(1.95rem, 4.15vw, 2.7rem); } /* 태블릿에서 이름과 인사말 줄바꿈 개선 */
   .section { padding-inline: var(--space-l); }
   .about-content { flex-direction: row; align-items: center; }
   .profile-img { width: 200px; height: 200px; flex-shrink: 0; }
@@ -149,6 +150,7 @@ textarea { min-height: 150px; resize: vertical; }
 }
 @media (min-width: 1024px) {
   .hero { min-height: 85vh; gap: 70px; }
+  .hero h1 { font-size: clamp(2.15rem, 5.2vw, 4rem); }
   .hero-content { flex: 1.15; }
   .nav-menu { gap: 20px; }
   .section { padding-block: 80px; }
