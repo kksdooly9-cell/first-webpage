@@ -1,149 +1,206 @@
-"""선택 검증 도구: 사이트 자체는 외부 라이브러리가 필요 없음.
-실행: python -m pip install playwright / python -m playwright install chromium
-      python tests/check_mission.py
-GitHub 응답은 테스트용으로만 대체하며 실제 저장소 데이터가 아님.
+"""Mission 1 로컬 자동 검증. 실제 GitHub 데이터 대신 명시적인 모의 응답을 사용한다.
+Windows: python -m pip install playwright; python -m playwright install chromium
+         python tests/check_mission.py
+환경변수 CHROME_EXECUTABLE 지정 시 설치된 Chromium 실행 파일을 사용한다.
 """
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 import os
-import shutil
+from datetime import datetime
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-os.chdir(ROOT)
+EVIDENCE = ROOT / 'images' / 'evidence'
+EVIDENCE.mkdir(parents=True, exist_ok=True)
 server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=str(ROOT)))
 Thread(target=server.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{server.server_port}/'
 pattern = 'https://api.github.com/users/kksdooly9-cell/repos?**'
 fixture = [
-    dict(name='first-webpage', description='테스트용 예시 데이터 (실제 GitHub 응답 아님)', language='HTML', html_url='https://github.com/kksdooly9-cell/first-webpage', stargazers_count=0, fork=False),
-    dict(name='test-css', description='CSS 필터 검증용 가상 항목', language='CSS', html_url='https://github.com/kksdooly9-cell', stargazers_count=0, fork=False),
-    dict(name='test-js', description='JavaScript 필터 검증용 가상 항목', language='JavaScript', html_url='https://github.com/kksdooly9-cell', stargazers_count=0, fork=False),
+    dict(name='sample-html', description='테스트용 가상 데이터 (실제 GitHub 저장소 아님)', language='HTML', html_url='https://github.com/kksdooly9-cell', stargazers_count=0, fork=False),
+    dict(name='sample-css', description='테스트용 CSS 필터 확인', language='CSS', html_url='https://github.com/kksdooly9-cell', stargazers_count=0, fork=False),
+    dict(name='sample-js', description='테스트용 JavaScript 필터 확인', language='JavaScript', html_url='https://github.com/kksdooly9-cell', stargazers_count=0, fork=False),
     dict(name='excluded-fork', description='포크 제외 검증용', language='HTML', html_url='https://github.com/kksdooly9-cell', stargazers_count=0, fork=True),
 ]
 results=[]
+layout=[]
 def record(label):
     results.append('PASS: ' + label)
-    print(results[-1])
+    print(results[-1], flush=True)
 def reveal(page):
     for section in page.locator('.reveal').all():
         section.scroll_into_view_if_needed()
         page.wait_for_timeout(620)
     page.evaluate('window.scrollTo(0,0)')
     page.wait_for_timeout(300)
-def screenshot(page, name):
-    reveal(page)
-    page.screenshot(path=ROOT/'images'/name, full_page=True, animations='disabled')
+def shot(page, name, full=False):
+    page.screenshot(path=EVIDENCE/f'{name}.jpg', full_page=full, animations='disabled', type='jpeg', quality=88)
 def loaded(page):
     page.locator('.card').first.wait_for()
-
-with sync_playwright() as p:
-    executable=os.environ.get('CHROME_EXECUTABLE')
-    browser=p.chromium.launch(headless=True, **({'executable_path':executable} if executable else {}))
-    page=browser.new_page(viewport={'width':1440,'height':1000}, color_scheme='light', reduced_motion='no-preference')
-    errors=[]
-    page.on('pageerror', lambda err: errors.append(str(err)))
-    page.route(pattern, lambda route: route.fulfill(json=fixture))
-    page.goto(base)
-    loaded(page)
-    assert page.locator('.card').count()==3
-    assert page.locator('img.profile-img').evaluate('(img) => img.complete && img.naturalWidth > 0')
-    assert page.locator('script[defer]').count()==1
-    assert page.locator('main > section').count()==5 and page.locator('footer').count()==1
-    assert page.locator('.nav').evaluate("(e) => getComputedStyle(e).display")=='flex'
-    assert page.locator('.project-list').evaluate("(e) => getComputedStyle(e).display")=='grid'
-    record('HTML 6개 구역 / 이미지 / defer / Flexbox / Grid')
-    screenshot(page,'test-desktop.png')
-    page.locator('#language-filter').select_option('CSS')
-    assert page.locator('.card').count()==1 and 'test-css' in page.locator('.card').inner_text()
-    page.locator('#language-filter').select_option('')
-    record('API 성공, fork 제외, 언어 필터')
-    page.locator('.theme-toggle').click()
-    assert page.locator('html').get_attribute('data-theme')=='dark'
-    page.reload();loaded(page)
-    assert page.locator('html').get_attribute('data-theme')=='dark'
-    screenshot(page,'test-dark.png')
-    record('다크 모드 전환과 새로고침 유지')
-    page.locator('.theme-toggle').click()
-    page.locator('#contact').scroll_into_view_if_needed()
-    page.wait_for_timeout(700)
-    page.locator('button[type=submit]').click()
-    assert page.locator('.form-group.invalid').count()==3
-    page.locator('#name').fill('검증 사용자')
-    page.locator('#email').fill('not-email')
-    assert '형식' in page.locator('#email-error').inner_text()
-    page.locator('#email').fill('tester@example.com')
-    page.locator('#message').fill('검증 메시지')
-    page.locator('button[type=submit]').click()
-    assert '정상적으로 완료' in page.locator('.success-message').inner_text()
-    assert page.locator('#name').input_value()==''
-    record('빈 필수값, 잘못된 이메일, 입력 오류 해제 및 성공 문구')
-    page.evaluate('window.scrollTo(0, 65)')
+def scroll(page,y):
+    page.evaluate('(y) => window.scrollTo(0,y)', y)
+    page.wait_for_function('(y)=>window.scrollY===y', arg=y)
     page.wait_for_timeout(400)
-    assert page.locator('.header').get_attribute('class').find('scrolled')>=0
-    assert 'show' not in page.locator('.scroll-top').get_attribute('class')
-    page.evaluate('window.scrollTo(0, 301)')
-    page.wait_for_timeout(450)
-    assert 'show' in page.locator('.scroll-top').get_attribute('class')
-    page.locator('.scroll-top').click()
-    page.wait_for_function('window.scrollY === 0')
-    record('60px 헤더, 300px 맨 위로 버튼, 맨 위 이동')
-    for width in [320,390,768,1024,1440]:
-        page.set_viewport_size({'width':width,'height':900})
-        page.wait_for_timeout(100)
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'overflow {width}'
-        assert page.locator('.hamburger').is_visible()==(width<768)
-    record('320/390/768/1024/1440px 화면 가로 넘침 없음')
-    page.set_viewport_size({'width':390,'height':844})
-    page.evaluate('window.scrollTo(0,0)')
-    page.locator('.hamburger').click()
-    assert page.locator('.nav-menu').is_visible()
-    page.locator('.hamburger').click()
-    assert not page.locator('.nav-menu').is_visible()
-    page.locator('.hamburger').click()
-    page.locator('.nav-menu a[href="#about"]').click()
-    page.wait_for_function("Math.abs(document.querySelector('#about').getBoundingClientRect().top - 86) < 4")
-    assert not page.locator('.nav-menu').is_visible()
-    assert 'show' in page.locator('#about').get_attribute('class')
-    screenshot(page,'test-mobile.png')
-    record('모바일 메뉴 열기, 닫기, 앵커 스크롤, 스크롤 애니메이션')
-    assert not errors, errors
-    record('정상 흐름에서 JavaScript pageerror 없음')
-    # 4가지 API 화면: 로딩 상태를 별도의 요청 중 확인하고, 실패 후 재시도 성공
-    state={'mode':'loading'}
-    def handle(route):
-        if state['mode']=='loading':
-            # 요청이 완료되기 전 화면을 검사할 수 있도록 브라우저 탭 측에서 지연 처리
-            route.fulfill(json=fixture)
-        elif state['mode']=='error':
-            route.fulfill(status=403, json={'message':'API rate limit exceeded'})
-        elif state['mode']=='empty':
-            route.fulfill(json=[])
-        else:
-            route.fulfill(json=fixture)
-    page.unroute(pattern)
-    page.route(pattern, handle)
-    # JS fetch의 실제 네트워크 도착 전 지연을 주어 초기 로딩 UI를 검증
-    page.add_init_script("const originalFetch=window.fetch; window.fetch=async (...args)=>{await new Promise(r=>setTimeout(r,1000));return originalFetch(...args)}")
-    page.goto(base)
-    assert page.get_by_text('프로젝트를 불러오는 중이에요...').is_visible()
-    loaded(page)
-    record('API 로딩 스피너 및 성공')
-    state['mode']='error'
-    page.reload()
-    page.get_by_text('프로젝트를 불러올 수 없습니다.').wait_for()
-    assert page.locator('.retry-btn').count()==1
-    state['mode']='success'
-    page.locator('.retry-btn').click()
-    loaded(page)
-    record('API 403 에러 메시지 및 재시도 성공')
-    state['mode']='empty'
-    page.reload()
-    page.get_by_text('표시할 프로젝트가 없습니다.').wait_for()
-    record('API 빈 상태')
-    assert not errors, errors
-    browser.close()
-server.shutdown()
-(ROOT/'logs'/'automated-test-results.md').write_text('# 기능 검증 결과\n\n- 검증 환경: Chromium, 로컬 HTTP 서버\n- GitHub API: 테스트용 모의 응답(실제 저장소 응답 아님)\n- 스크린샷: 모의 성공 응답을 사용해 촬영\n\n'+'\n'.join('- '+r for r in results)+'\n',encoding='utf-8')
+
+def mock(page):
+    page.route(pattern,lambda route: route.fulfill(json=fixture))
+
+try:
+    with sync_playwright() as p:
+        executable=os.environ.get('CHROME_EXECUTABLE')
+        browser=p.chromium.launch(headless=True, **({'executable_path':executable} if executable else {}))
+        page=browser.new_page(viewport={'width':1440,'height':1000}, color_scheme='light', reduced_motion='no-preference')
+        errors=[]
+        page.on('pageerror', lambda err: errors.append(str(err)))
+        mock(page)
+        page.goto(base)
+        loaded(page)
+        assert page.locator('.card').count()==3
+        assert page.locator('img.profile-img').evaluate('(img) => img.complete && img.naturalWidth > 0')
+        assert page.locator('script[defer]').count()==1
+        assert page.locator('main > section').count()==5 and page.locator('footer').count()==1
+        assert page.locator('h1').count()==1
+        assert page.locator('label[for]').count()==4
+        assert page.locator('.nav').evaluate("e => getComputedStyle(e).display")=='flex'
+        assert page.locator('.project-list').evaluate("e => getComputedStyle(e).display")=='grid'
+        assert page.locator('script:not([src])').count()==0
+        assert page.locator('[onclick], [style]').count()==0
+        record('시맨틱 6개 구역, h1, label, 이미지, defer, 외부 파일, Flexbox, Grid 확인')
+        reveal(page)
+        shot(page,'desktop-1440',full=True)
+        # 정확한 브레이크포인트 전후와 대표 모바일 폭을 실제 CSS로 비교한다.
+        for width,height in [(320,844),(390,844),(767,900),(768,900),(1023,900),(1024,900),(1440,1000)]:
+            page.set_viewport_size({'width':width,'height':height})
+            scroll(page,0)
+            measure=page.evaluate('''() => ({width:innerWidth,content:document.documentElement.scrollWidth,
+                hero:getComputedStyle(document.querySelector('.hero')).flexDirection,
+                gap:getComputedStyle(document.querySelector('.hero')).gap,
+                nav:getComputedStyle(document.querySelector('.nav-menu')).display,
+                columns:getComputedStyle(document.querySelector('.project-list')).gridTemplateColumns.split(' ').length})''')
+            assert measure['content']<=width, f'overflow {width}: {measure}'
+            assert page.locator('.hamburger').is_visible()==(width<768)
+            assert measure['hero']==('column' if width<768 else 'row')
+            assert measure['gap']==('44px' if width<1024 else '70px')
+            assert measure['nav']==('none' if width<768 else 'flex')
+            # auto-fit은 실제 카드 너비와 여백으로 열 수를 정한다.
+            expected_cols=1 if width< 767 else (2 if width<=768 else 3)
+            assert measure['columns']==expected_cols, measure
+            layout.append((width,measure['content'],measure['hero'],measure['nav'],measure['gap'],measure['columns']))
+            if width in [390,768,1024,1440]:
+                shot(page,f'viewport-{width}')
+                page.locator('#projects').scroll_into_view_if_needed()
+                page.wait_for_timeout(650)
+                # section 머리가 고정 헤더에 가려지지 않도록 앵커와 같은 위치로 이동
+                page.evaluate("document.querySelector('#projects').scrollIntoView({behavior:'instant'})")
+                page.wait_for_timeout(400)
+                shot(page,f'projects-{width}')
+        record('320/390/767/768/1023/1024/1440px 가로 넘침 없음; 768px 메뉴/방향, 1024px 간격, 카드 열 검증')
+        page.locator('#language-filter').select_option('CSS')
+        assert page.locator('.card').count()==1 and 'sample-css' in page.locator('.card').inner_text()
+        page.locator('#language-filter').select_option('')
+        record('API 성공, fork 제외, 언어 필터')
+        scroll(page,0)
+        page.locator('.theme-toggle').click()
+        assert page.locator('html').get_attribute('data-theme')=='dark'
+        assert page.evaluate("localStorage.getItem('theme')")=='dark'
+        page.reload();loaded(page)
+        assert page.locator('html').get_attribute('data-theme')=='dark'
+        shot(page,'theme-dark')
+        record('다크 모드 전환 및 새로고침 유지')
+        page.locator('.theme-toggle').click()
+        assert page.locator('html').get_attribute('data-theme')=='light'
+        assert page.locator('.theme-toggle').get_attribute('aria-pressed')=='false'
+        record('라이트 모드 복귀 및 버튼 aria-pressed 갱신')
+        # 실제 localStorage 접근 차단을 흉내 낸 새 브라우저 컨텍스트.
+        blocked=browser.new_page(viewport={'width':390,'height':844},color_scheme='light')
+        blocked_errors=[]
+        blocked.on('pageerror',lambda err:blocked_errors.append(str(err)))
+        blocked.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw new DOMException('blocked','SecurityError')}})")
+        mock(blocked); blocked.goto(base); loaded(blocked)
+        assert blocked.locator('html').get_attribute('data-theme')=='light'
+        blocked.locator('.theme-toggle').click()
+        assert blocked.locator('html').get_attribute('data-theme')=='dark'
+        shot(blocked,'theme-storage-blocked')
+        blocked.reload();loaded(blocked)
+        assert blocked.locator('html').get_attribute('data-theme')=='light' and not blocked_errors
+        record('localStorage 읽기/쓰기 차단: 현재 화면 전환 가능, 새로고침 후 시스템 기본 테마, JS 오류 없음')
+        blocked.close()
+        system=browser.new_page(color_scheme='dark');mock(system);system.goto(base);loaded(system)
+        assert system.locator('html').get_attribute('data-theme')=='dark'
+        record('저장값 없는 환경에서 시스템 다크 모드 적용');system.close()
+        page.locator('#contact').scroll_into_view_if_needed();page.wait_for_timeout(700)
+        page.locator('button[type=submit]').click()
+        assert page.locator('.form-group.invalid').count()==3
+        assert page.locator('#name').evaluate('e=>e===document.activeElement')
+        shot(page,'form-empty-errors')
+        page.locator('#name').fill('검증 사용자')
+        page.locator('#email').fill('not-email')
+        assert '형식' in page.locator('#email-error').inner_text()
+        shot(page,'form-email-error')
+        page.locator('#email').fill('tester@example.com');page.locator('#message').fill('검증 메시지')
+        page.locator('button[type=submit]').click()
+        assert '정상적으로 완료' in page.locator('.success-message').inner_text()
+        assert page.locator('#name').input_value()=='' and page.locator('.form-group.invalid').count()==0
+        shot(page,'form-success')
+        page.locator('button[type=submit]').click()
+        assert page.locator('.success-message').inner_text()=='' and page.locator('.form-group.invalid').count()==3
+        record('빈 필드, 이메일 형식 오류, 오류 해제, 첫 오류 포커스, 성공 안내 및 연속 제출 시 이전 성공 문구 제거')
+        for y in (59,60,299,300):
+            scroll(page,y)
+            assert ('scrolled' in page.locator('.header').get_attribute('class'))==(y>=60)
+            assert ('show' in page.locator('.scroll-top').get_attribute('class'))==(y>=300)
+        shot(page,'scroll-300')
+        page.locator('.scroll-top').click();page.wait_for_function('window.scrollY===0')
+        record('정확한 스크롤 경계 59/60px, 299/300px 및 맨 위 복귀')
+        page.set_viewport_size({'width':390,'height':844});page.reload();loaded(page)
+        page.locator('.hamburger').click()
+        assert page.locator('.nav-menu').is_visible() and page.locator('.hamburger').get_attribute('aria-expanded')=='true'
+        shot(page,'mobile-menu')
+        page.keyboard.press('Escape'); assert not page.locator('.nav-menu').is_visible()
+        page.locator('.hamburger').click();page.locator('.nav-menu a[href="#about"]').click()
+        page.wait_for_function("Math.abs(document.querySelector('#about').getBoundingClientRect().top-86)<4")
+        assert not page.locator('.nav-menu').is_visible()
+        page.wait_for_function("document.querySelector('#about').classList.contains('show')")
+        record('모바일 메뉴 열기, Esc 닫기, 앵커 이동 후 자동 닫기, aria-expanded, 스크롤 등장 애니메이션')
+        reduced=browser.new_page(reduced_motion='reduce');mock(reduced);reduced.goto(base);loaded(reduced)
+        assert reduced.locator('#contact').evaluate("e=>getComputedStyle(e).opacity")=='1'
+        reduced.close();record('모션 감소 설정에서 애니메이션 없이 콘텐츠 표시')
+        # API의 네 가지 UI를 매번 실제 브라우저 렌더링으로 확인. 응답만 모의 처리한다.
+        page.set_viewport_size({'width':1024,'height':900})
+        page.unroute(pattern)
+        state={'mode':'loading'}
+        def handle(route):
+            if state['mode']=='error': route.fulfill(status=403,json={'message':'API rate limit exceeded'})
+            elif state['mode']=='network': route.abort()
+            elif state['mode']=='empty': route.fulfill(json=[])
+            elif state['mode']=='invalid': route.fulfill(json={'unexpected':'object'})
+            elif state['mode']=='pages':
+                if 'page=2' in route.request.url: route.fulfill(json=fixture[1:])
+                else: route.fulfill(json=fixture[:1],headers={'Link':'<https://api.github.com/users/kksdooly9-cell/repos?page=2>; rel="next"','Access-Control-Expose-Headers':'Link'})
+            else: route.fulfill(json=fixture)
+        page.route(pattern,handle)
+        page.add_init_script("const originalFetch=window.fetch; window.fetch=async (...args)=>{await new Promise(r=>setTimeout(r,1800));return originalFetch(...args)}")
+        def projects():
+            page.evaluate("document.querySelector('#projects').scrollIntoView({behavior:'instant'})")
+            page.wait_for_timeout(650)
+        page.goto(base);projects();assert page.locator('.spinner').is_visible();shot(page,'api-loading');loaded(page);shot(page,'api-success')
+        record('API 로딩 스피너 및 성공 카드')
+        state['mode']='error';page.reload();page.get_by_text('프로젝트를 불러올 수 없습니다.').wait_for();projects();shot(page,'api-error')
+        assert page.locator('.retry-btn').count()==1
+        state['mode']='success';page.locator('.retry-btn').click();loaded(page)
+        record('API HTTP 403 오류 및 다시 시도 성공')
+        state['mode']='empty';page.reload();page.get_by_text('표시할 프로젝트가 없습니다.').wait_for();projects();shot(page,'api-empty')
+        assert not page.locator('.filter-bar').is_visible();record('API 빈 상태 및 필터 숨김')
+        for mode in ('network','invalid'):
+            state['mode']=mode;page.reload();page.get_by_text('프로젝트를 불러올 수 없습니다.').wait_for()
+        record('API 네트워크 장애 및 비정상 응답 형식 처리')
+        state['mode']='pages';page.reload();loaded(page);assert page.locator('.card').count()==3
+        record('API 페이지네이션: 다음 페이지 취합 및 fork 제외')
+        assert not errors,errors;record('모든 기본 흐름에서 JavaScript pageerror 0건')
+        browser.close()
+finally:
+    server.shutdown()
+lines=['# 자동 브라우저 검증 결과','',f'- 실행 일자: {datetime.now().astimezone().strftime("%Y-%m-%d")}','- 검증 환경: Chromium 헤드리스, 로컬 HTTP 서버','- API: 테스트용 응답을 가로채 검증 (실제 GitHub 응답 또는 Pages 배포 검증이 아님)','- 증빙: `images/evidence/`에 저장한 실제 브라우저 캡처','',f'## 검증 결과 ({len(results)}개 테스트 그룹 통과)','']+['- '+r for r in results]+['','## 반응형 실측 결과','','| 화면폭(px) | 문서폭(px) | Hero 방향 | 기본 메뉴 표시 | Hero 간격 | 카드 열 수 (3개 가상 카드) |','|---:|---:|---|---|---:|---:|']+['| '+' | '.join(map(str,row))+' |' for row in layout]
+(ROOT/'logs'/'automated-test-results.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')

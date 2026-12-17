@@ -1,0 +1,13 @@
+/* 검증 페이지 전용 CSS: 원본 화면은 변경하지 않는다. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, 'Malgun Gothic', sans-serif; color: #17263a; background: #e8edf4; }
+header { max-width: 1500px; margin: auto; padding: 16px 22px; }
+h1 { font-size: 22px; margin: 0; }
+p { margin: 6px 0 10px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.controls select, .controls button { color: inherit; font: inherit; padding: 7px; background: white; border: 1px solid #64748b; border-radius: 6px; }
+a { color: #2455d6; }
+#measure { font-weight: 700; margin-bottom: 0; }
+main { padding: 0 12px 16px; overflow-x: auto; }
+.frame-wrap { width: max-content; min-width: min-content; margin: auto; padding: 1px; border: 1px solid #64748b; background: white; }
+iframe { display: block; max-width: none; border: 0; }
