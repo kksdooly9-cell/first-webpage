@@ -30,6 +30,33 @@ https://kksdooly9-cell.github.io/first-webpage/
 
 확인: [실제 배포 사이트](https://kksdooly9-cell.github.io/first-webpage/) · [반응형 비교 도구](https://kksdooly9-cell.github.io/first-webpage/tests/responsive-preview.html)
 
+## 보너스 과제 (2026-12-19 추가)
+
+첨부된 「미션1 보너스 과제」의 4개 항목을 반영했습니다.
+
+| 과제 | 구현 내용 | 완료 상태 |
+|---|---|---|
+| 1. 프로젝트 필터링 | GitHub 언어별 버튼 자동 생성, `array.filter()`와 `map()`, 선택 버튼 `aria-pressed` 표시, 전체 복귀 | 구현 완료 |
+| 2. 타이핑 효과 | Hero 소개 문장 한 글자씩 65ms 간격 표시, 완료 후 원문 유지, 모션 감소 설정 존중 | 구현 완료 |
+| 3. 폼 실제 전송 | Formspree POST 연동, 입력 검사·전송 중 중복 방지·성공/실패 처리 | 연동 코드 완료, 수신 주소 발급 및 실제 수신 확인 필요 |
+| 4. 시스템 다크 모드 감지 | `matchMedia('(prefers-color-scheme: dark)')` 초기/변경 감지, 수동 선택 우선 | 구현 완료 |
+
+### Formspree 수신 주소 발급 및 연결 (보너스 3번)
+
+1. [Formspree 가입](https://formspree.io/register) 후 이메일 주소를 인증합니다.
+2. 대시보드의 **+ → New Form**에서 폼을 생성하고 수신 메일 설정을 확인합니다.
+3. 생성한 폼의 **Integration** 탭에서 `https://formspree.io/f/실제발급ID` 형태의 Endpoint를 복사합니다.
+4. `index.html`의 문의 폼에 있는 `data-endpoint=""`에 해당 **공개 폼 URL**을 입력합니다. 비밀번호나 API 비밀 키를 저장소에 넣지 않습니다.
+5. 수정 후 GitHub에 반영하고, 웹페이지에서 본인의 테스트 이름·회신 이메일·메시지를 입력해 발송합니다. Formspree 대시보드의 제출 내역과 실제 수신함에서 도착을 확인해야 보너스 3번이 최종 완료됩니다.
+
+현재 수신 주소가 제공되지 않아 `data-endpoint=""`로 두었습니다. 미설정인 경우 외부 요청을 보내지 않으며 실제 전송 성공을 표시하지 않습니다. 성공·실패·중복 제출은 별도의 모의 응답으로 검증합니다. 설정된 경우에만 입력한 이름·이메일·메시지가 Formspree로 전송된다는 사실을 폼에 표시합니다.
+
+공식 안내: [Formspree HTML Form](https://help.formspree.io/articles/building-your-form/building-an-html-form/).
+
+### 보너스 과제 검증 재현
+
+Node.js가 있으면 `node tests/check_bonus.js`를 실행합니다(외부 요청 없음). 브라우저 자동 검증은 7절 참조. 최신 검증 기록은 [작업 로그](logs/work-log.md)에 남깁니다.
+
 ## 1. 개발 환경
   - HTML5
   - CSS3
@@ -68,6 +95,7 @@ first1/
 │   └── test-results.md         # 브라우저 검증 결과
 ├── tests/
 │   ├── check_mission.py        # 선택 Playwright 자동 테스트
+│   ├── check_bonus.js          # Node.js 보너스 모의 테스트
 │   ├── responsive-preview.html # 브레이크포인트 비교 및 저장소 차단 실습
 │   ├── responsive-preview.css  # 검증 페이지 전용 CSS
 │   └── responsive-preview.js   # 폭 측정 및 sandbox 설정
@@ -111,9 +139,9 @@ first1/
 | 햄버거 메뉴 | 모바일·태블릿·PC 공통, classList.toggle('active'), X 아이콘, 링크·바깥 클릭·Esc로 닫힘 |
 | 부드러운 스크롤 | scrollIntoView, scrollTo |
 | 헤더 및 맨 위 버튼 | scroll 이벤트 + classList.toggle |
-| 다크 모드 상태 유지 | localStorage.getItem/setItem 및 renderTheme |
+| 다크 모드 상태 유지 | localStorage.getItem/setItem, matchMedia 시스템 변화, renderTheme |
 | 스크롤 애니메이션 | IntersectionObserver, classList.add('show') |
-| 문의 폼 검사 | 빈 필드, 이메일 정규식, 오류 및 성공 메시지 |
+| 문의 폼 검사 | 빈 필드, 이메일 정규식, Formspree 설정/전송 상태, 오류 및 접수 메시지 |
 | GitHub API | 본인 ID 공개 저장소, 포크 제외, 로딩/성공/오류/빈 상태, 재시도 |
 | 상태 패턴 3개 이상 | 테마, API, 폼, 언어 필터 |
 | README 및 증빙 | 이 파일 및 images/와 logs/review-verification.md |
@@ -131,6 +159,8 @@ first1/
 | 저장소 API | https://api.github.com/users/kksdooly9-cell/repos |
 | API 정렬 | 최근 업데이트순, 최대 100개/페이지, 다음 페이지 있으면 이어서 요청 |
 | 테마 저장 키 | theme |
+| 타이핑 속도 | 65ms/글자 |
+| 이메일 전송 응답 대기 | 15초 |
 
 ## 6. 상호작용과 핵심 상태 흐름
 
@@ -154,7 +184,7 @@ first1/
 ### 6-2. 다크 모드
 
 - 버튼 클릭 → `theme` 변경 → `localStorage.setItem('theme', theme)` → `renderTheme()` → `<html data-theme>` 및 버튼 문구·`aria-pressed` 갱신.
-- 페이지 재실행: `readTheme()`에서 저장된 light/dark를 불러오고, 저장값이 없으면 `prefers-color-scheme`으로 초기값을 정합니다.
+- 페이지 재실행: `readThemePreference()`에서 저장된 light/dark를 불러오고, 저장값이 없으면 `prefers-color-scheme`으로 초기값을 정하고 시스템 설정 변경 이벤트도 반영합니다. 직접 테마 버튼을 사용하면 해당 선택이 우선합니다.
 - **저장소가 차단되면 현재 페이지에서 테마 전환은 가능하지만 새로고침 후에는 유지되지 않고 시스템 기본 테마로 시작합니다.**
 - 비교 도구의 `localStorage 차단 실습` 옵션은 sandbox로 실제 접근 차단 환경을 만듭니다. 다크 모드 클릭 → 프레임 새로고침 → 시스템 기본 테마 복귀를 확인할 수 있습니다.
 
@@ -189,13 +219,15 @@ repos.push(...projects);
 - `map()`: 남은 각 저장소를 이름·설명·언어·링크·별 수로 구성된 새 객체로 변환하고, 설명·언어·별 수가 없을 경우 기본값을 적용합니다.
 - 원본 응답은 변경하지 않으며, 다음 페이지까지 동일하게 가공한 뒤 상태에 저장합니다.
 
-언어 필터: 사용 언어 선택 → `filter` 상태 변경 → `filter()+map()` → 해당 카드 목록 다시 렌더링. 실제 프로젝트 데이터는 GitHub 공개 API에서만 가져옵니다. 모의 데이터는 테스트 코드에만 있습니다.
+언어 필터: `updateLanguageOptions()`가 API 언어별 버튼을 생성하며 선택 버튼의 `aria-pressed`를 갱신합니다. 버튼 클릭 → `filter` 상태 변경 → `filter()+map()` → 해당 카드 목록 다시 렌더링. 실제 프로젝트 데이터는 GitHub 공개 API에서만 가져옵니다. 모의 데이터는 테스트 코드에만 있습니다.
 
 ### 6-4. 문의 폼
 
-입력/제출 → `checkField()`로 필수 입력 및 이메일 형식 검사 → `classList`·`textContent`로 오류 갱신 → 정상 입력 시 성공 문구 및 폼 초기화. 첫 번째 잘못된 입력 칸에 포커스를 이동한다. 연속 제출 시 이전 성공 안내가 남지 않게 초기화하도록 개선함.
+입력/제출 → `checkField()`로 필수 입력 및 이메일 형식 검사 → 오류 갱신 및 첫 오류 필드 포커스 → 설정된 Formspree URL 확인 → `fetch()` POST 및 `FormData` 전송 → 서버 성공 응답 시 접수 안내·폼 초기화. 실패 시 입력을 보존하고 재시도 가능. 전송 중 버튼 비활성화, 15초 타임아웃, 중복 방지. 미설정 시 실제 발송하지 않고 설정 필요 안내.
 
 ## 7. 스크린샷 및 검증 증빙
+
+다음 스크린샷은 이전 평가 보완 시 촬영한 증빙이며 보너스 버전의 새 버튼·실제 이메일 수신을 입증하지 않습니다.
 
 ### 평가 보완: 최신 브레이크포인트 비교 (실제 Pages)
 
@@ -253,7 +285,7 @@ python -m playwright install chromium
 python tests/check_mission.py
 ```
 
-로컬 자동 테스트는 GitHub API 응답만 모의 처리합니다. 브라우저 설치가 필요합니다. 이번 작업 환경에서는 Chromium 실행 파일이 없어 자동 테스트를 완료하지 못했으며, 실제 Pages를 별도로 검증했습니다. 자동 테스트 실행이 모두 성공하면 결과는 `logs/automated-test-results.md`에 자동 기록됩니다. 실제 Pages 검증과 모의 테스트를 구분합니다.
+로컬 자동 테스트는 GitHub API와 Formspree 응답을 모의 처리하며 실제 이메일을 발송하지 않습니다. 브라우저 설치가 필요합니다. 이번 작업 환경에서는 Chromium 실행 파일이 없어 자동 테스트를 완료하지 못했으며, 실제 Pages를 별도로 검증했습니다. 자동 테스트 실행이 모두 성공하면 결과는 `logs/automated-test-results.md`에 자동 기록됩니다. 실제 Pages 검증과 모의 테스트를 구분합니다.
 
 ## 8. API 확인 및 문제 해결
 
@@ -300,32 +332,32 @@ git log -1 --oneline
 #### 1-1. 브라우저 창을 줄이면 모바일 레이아웃으로 변경되는가?
 
 - **예상 답변:** 기본 스타일은 모바일 화면을 기준으로 세로 배치한다. 화면 폭이 768px 이상이면 햄버거 버튼과 일반 가로 빠른 이동 메뉴를 함께 표시하며 Hero/소개 가로 배치를 적용하고, 1024px 이상이면 Hero 간격과 섹션 여백 등을 조정한다. 프로젝트 카드는 Grid의 `auto-fit`과 `minmax()`를 이용하여 가용 공간에 맞게 배치한다.
-- 확인 위치: [css/style.css — 반응형 미디어 쿼리](css/style.css#L146-L166), [실제 반응형 비교 도구](https://kksdooly9-cell.github.io/first-webpage/tests/responsive-preview.html).
+- 확인 위치: [css/style.css — 반응형 미디어 쿼리](css/style.css#L163-L184), [실제 반응형 비교 도구](https://kksdooly9-cell.github.io/first-webpage/tests/responsive-preview.html).
 - 시연: 390px → 768px → 1024px로 변경하여 메뉴 및 Hero 배치를 비교한다.
 
 #### 1-2. 다크/라이트 모드 전환 및 새로고침 후 유지가 가능한가?
 
-- **예상 답변:** 테마 버튼을 누르면 `theme`을 바꾸고 `localStorage`의 `theme` 키에 저장한다. `renderTheme()`가 HTML의 `data-theme`, 버튼 문구, 접근성 속성을 갱신한다. 새로고침하면 `readTheme()`가 저장값을 읽어 테마를 유지하며, 저장값이 없거나 접근이 차단되면 시스템의 기본 테마를 사용한다.
-- 확인 위치: [js/main.js — 테마](js/main.js#L91-L112), [css/style.css — 테마 변수](css/style.css#L2-L38).
+- **예상 답변:** 테마 버튼을 누르면 `theme`을 바꾸고 `localStorage`의 `theme` 키에 저장한다. `renderTheme()`가 HTML의 `data-theme`, 버튼 문구, 접근성 속성을 갱신한다. 새로고침하면 `readThemePreference()`가 저장값을 읽어 테마를 유지하며, 저장값이 없거나 접근이 차단되면 시스템의 기본 테마를 사용한다.
+- 확인 위치: [js/main.js — 테마](js/main.js#L91-L120), [css/style.css — 테마 변수](css/style.css#L2-L40).
 - 시연: 다크 모드 클릭 → 새로고침 → 다크 모드 유지 → 라이트 모드 복귀.
 
 #### 1-3. 햄버거 메뉴, 스크롤 애니메이션, 맨 위로 가기 버튼이 동작하는가?
 
 - **예상 답변:** 모바일과 PC에서 햄버거 클릭 시 `active` 클래스와 `aria-expanded`를 변경하고 아이콘을 X로 바꾸며 메뉴 링크 선택, 버튼 재클릭, 외부 클릭, Esc 키로 자동 닫힌다. `IntersectionObserver`는 임계값 0.2로 각 구역의 화면 진입을 관찰하고 `show` 클래스로 등장 효과를 적용한다. 스크롤이 60px 이상이면 헤더 스타일을 변경하고, 300px 이상이면 맨 위로 가기 버튼을 표시한다.
-- 확인 위치: [js/main.js — 메뉴와 스크롤](js/main.js#L26-L90), [스크롤 애니메이션](js/main.js#L114-L126).
+- 확인 위치: [js/main.js — 메뉴와 스크롤](js/main.js#L26-L90), [스크롤 애니메이션](js/main.js#L152-L164).
 - 시연: 모바일·PC 메뉴 열기/닫기 → 소개 이동 → 스크롤 → 맨 위 버튼 클릭.
 
 #### 1-4. GitHub API 데이터 표시와 로딩/오류/빈 상태를 구분하는가?
 
 - **예상 답변:** `fetchProjects()`에서 본인 GitHub 공개 저장소를 요청한다. 요청 중에는 로딩 스피너, 정상 응답에 저장소가 있으면 카드, 표시할 저장소가 없으면 빈 상태 문구, 실패하면 오류 문구와 다시 시도 버튼을 표시한다. `projectState.status`를 이용하여 화면 상태를 구분한다.
-- 확인 위치: [js/main.js — API 상태별 화면과 요청](js/main.js#L193-L254).
+- 확인 위치: [js/main.js — API 상태별 화면과 요청](js/main.js#L286-L359).
 - 시연: 실제 사이트의 프로젝트 카드, 개발자 도구의 느린 네트워크/오프라인 설정 및 재시도, 선택 자동 테스트의 빈 응답 모의 검증. 모의 응답은 실제 저장소 데이터가 아니다.
 
 #### 1-5. 필수 입력 누락과 이메일 오류에 즉각 피드백하는가?
 
-- **예상 답변:** 입력 또는 제출 시 `checkField()`가 이름·이메일·메시지의 빈 값과 이메일 정규식 조건을 확인한다. 오류 메시지와 `invalid` 클래스, `aria-invalid`를 갱신하며 제출 시 첫 오류 필드에 포커스를 이동한다. 정상 입력 시 성공 문구를 표시하고 폼을 초기화한다. 이 미션은 입력 검증 실습으로 실제 이메일은 발송하지 않는다.
-- 확인 위치: [js/main.js — 폼 유효성 검사](js/main.js#L128-L164), [index.html — 문의 폼](index.html#L100-L121).
-- 시연: 빈 폼 제출 → 잘못된 이메일 입력 → 정상 입력 및 성공 안내 → 빈 폼 재제출.
+- **예상 답변:** 입력 또는 제출 시 `checkField()`가 이름·이메일·메시지의 빈 값과 이메일 정규식 조건을 확인한다. 오류 메시지와 `invalid` 클래스, `aria-invalid`를 갱신하며 제출 시 첫 오류 필드에 포커스를 이동한다. 정상 입력 후 Formspree 주소가 설정되어 있으면 POST 요청을 보내며 서버의 성공 응답이 있을 때만 접수 안내와 폼 초기화를 한다. 미설정 또는 실패 시 입력을 보존한다. 실제 도착은 수신 주소 설정과 메일함 확인이 필요하다.
+- 확인 위치: [js/main.js — 폼 유효성 검사](js/main.js#L166-L257), [index.html — 문의 폼](index.html#L100-L121).
+- 시연: 빈 폼 제출 → 잘못된 이메일 입력 → 정상 입력 후 수신 설정 안내(미설정) 또는 실제 접수(설정된 경우) → 모의 성공/실패 테스트.
 
 ### 항목 2. 개발 기술 및 기본 원리 (4문항)
 
@@ -352,12 +384,12 @@ git log -1 --oneline
 | `footer` | 저작권과 하단 링크 |
 
 - **예상 답변:** 화면 모양만이 아니라 콘텐츠의 의미와 역할을 기준으로 태그를 선택하였다. 이렇게 하면 개발자와 보조기술이 문서 구조를 쉽게 이해할 수 있어 접근성과 유지보수성이 좋아진다.
-- 확인 위치: [index.html](index.html), [js/main.js — article 카드](js/main.js#L183-L192).
+- 확인 위치: [index.html](index.html), [js/main.js — article 카드](js/main.js#L276-L285).
 
 #### 2-3. CSS 변수(:root)를 사용한 이유와 장점은 무엇인가?
 
 - **예상 답변:** `:root`에 `--color-bg`, `--color-text`, `--font-main`, 여백 등의 공통 값을 정의하고 여러 스타일에서 `var()`로 사용한다. 중복된 값을 일일이 수정하지 않아도 되고, `[data-theme="dark"]`에서 색상 변수를 재정의하면 전체 테마를 일관되게 전환할 수 있다.
-- 확인 위치: [css/style.css — 공통 및 다크 테마 변수](css/style.css#L1-L38).
+- 확인 위치: [css/style.css — 공통 및 다크 테마 변수](css/style.css#L1-L40).
 
 #### 2-4. onclick 인라인 속성 대신 addEventListener를 선택한 이유는 무엇인가?
 
@@ -369,7 +401,7 @@ git log -1 --oneline
 | 유지보수 | HTML과 동작 코드가 결합됨 | JS에서 일관되게 관리 |
 
 - **예상 답변:** HTML을 구조에 집중시키고 모든 이벤트를 JavaScript 파일에서 관리하기 위해 `addEventListener()`를 선택하였다. 버튼 클릭, 스크롤, 입력, 제출, 언어 변경 등 다양한 이벤트를 각각 등록할 수 있다.
-- 확인 위치: [js/main.js — 메뉴 이벤트](js/main.js#L26-L78), [폼 이벤트](js/main.js#L146-L164).
+- 확인 위치: [js/main.js — 메뉴 이벤트](js/main.js#L26-L78), [폼 이벤트](js/main.js#L203-L257).
 
 ### 항목 3. JavaScript 및 레이아웃 응용 (4문항)
 
@@ -377,12 +409,12 @@ git log -1 --oneline
 
 - **예상 답변:** 다크 모드를 예로 들면, 사용자의 버튼 클릭이 이벤트이고, `theme` 변수의 변경과 저장이 상태 변경이며, `renderTheme()` 호출을 통한 HTML 속성·버튼 표시 변경이 화면 업데이트이다.
 - 실제 흐름: `themeToggle.addEventListener('click', ...)` → `theme` 변경 → `localStorage.setItem()` → `renderTheme()` → `data-theme`에 따른 CSS 적용.
-- 확인 위치: [js/main.js — 테마 상태 흐름](js/main.js#L91-L112).
+- 확인 위치: [js/main.js — 테마 상태 흐름](js/main.js#L91-L120).
 
 #### 3-2. async/await와 try/catch를 이용하여 API 성공과 실패를 어떻게 분기하는가?
 
 - **예상 답변:** `async` 함수 내에서 `await fetch()`와 `await response.json()`으로 비동기 요청 및 응답 처리를 순서대로 작성한다. `response.ok`를 확인하고 HTTP 오류 또는 잘못된 응답 형식은 예외를 발생시킨다. 성공 시 저장소 목록에 따라 `success` 또는 `empty` 상태를 설정하며, 네트워크 오류나 예외는 `catch`에서 `error` 상태로 변경한다. `setProjectState()`가 화면을 다시 렌더링한다.
-- 확인 위치: [js/main.js — fetchProjects()](js/main.js#L214-L247).
+- 확인 위치: [js/main.js — fetchProjects()](js/main.js#L317-L350).
 
 #### 3-3. map, filter를 사용하여 GitHub 데이터를 카드 UI로 변환하는 절차는 무엇인가?
 
@@ -394,7 +426,7 @@ git log -1 --oneline
 6. `join('')`으로 HTML을 연결하고 `projectList.innerHTML`에 적용한다.
 
 - **예상 답변:** filter는 조건에 맞는 데이터를 골라내는 배열 메서드이며, map은 배열의 각 항목을 새로운 형태로 변환하는 메서드이다. 이 두 방법을 사용하여 필요한 저장소만 실제 프로젝트 카드로 표시한다.
-- 확인 위치: [js/main.js — 카드 생성·필터](js/main.js#L183-L213), [API 데이터 수집](js/main.js#L214-L242).
+- 확인 위치: [js/main.js — 카드 생성·필터](js/main.js#L276-L316), [API 데이터 수집](js/main.js#L317-L350).
 
 #### 3-4. Flexbox와 Grid를 어디에 사용했으며 각각 선택한 이유는 무엇인가?
 
@@ -404,7 +436,7 @@ git log -1 --oneline
 | Grid | 프로젝트 목록(`.project-list`) | 행과 열에 여러 카드를 배치하고 가용 폭에 따라 열 개수를 자동 조절하기에 적합 |
 
 - **예상 답변:** 메뉴는 한 방향 정렬이 중요하여 Flexbox를 선택하였다. 프로젝트 카드는 여러 행과 열로 배열해야 하므로 Grid의 `repeat(auto-fit, minmax(min(100%, 260px), 1fr))`를 사용하여 반응형 카드 레이아웃을 구성하였다.
-- 확인 위치: [css/style.css — 메뉴 Flexbox](css/style.css#L51), [프로젝트 Grid](css/style.css#L112), [미디어 쿼리](css/style.css#L146-L166).
+- 확인 위치: [css/style.css — 메뉴 Flexbox](css/style.css#L51), [프로젝트 Grid](css/style.css#L112), [미디어 쿼리](css/style.css#L163-L184).
 
 ### 항목 4. 상태 관리 및 설계 방식 (2문항)
 
@@ -427,12 +459,12 @@ const setProjectState = (newState) => {
 | `filter` | 선택된 프로젝트 언어 |
 
 - **예상 답변:** 관련 상태를 객체로 묶으면 현재 상태를 한눈에 확인하고 `setProjectState()`를 통해 변경과 렌더링을 일관되게 처리할 수 있다. 개별 변수로 구현하는 것도 가능하지만 연관된 값이 많아질수록 동기화와 유지보수가 어려워진다. 단순한 테마 값은 개별 변수 `theme`으로 관리하고, 상태가 여러 개인 프로젝트 영역은 객체로 관리하였다.
-- 확인 위치: [js/main.js — projectState](js/main.js#L166-L171), [상태에 따른 화면 렌더링](js/main.js#L193-L207).
+- 확인 위치: [js/main.js — projectState](js/main.js#L260-L264), [상태에 따른 화면 렌더링](js/main.js#L286-L303).
 
 #### 4-2. 모바일 퍼스트로 설계한 이유는 무엇인가?
 
 - **예상 답변:** 좁은 모바일 화면에서 필요한 기본 콘텐츠와 레이아웃을 먼저 정의한 뒤, 더 넓은 화면에서 미디어 쿼리의 `min-width: 768px` 및 `min-width: 1024px` 조건을 통해 배치와 간격을 확장하였다. 이를 통해 기본 스타일의 중복을 줄이고 작은 화면부터 넓은 화면까지 단계적으로 대응할 수 있다.
-- 확인 위치: [css/style.css — 기본 Hero 스타일](css/style.css#L74), [모바일 퍼스트 미디어 쿼리](css/style.css#L145-L166).
+- 확인 위치: [css/style.css — 기본 Hero 스타일](css/style.css#L76), [모바일 퍼스트 미디어 쿼리](css/style.css#L163-L184).
 
 ### 평가 준비 및 검증 범위
 

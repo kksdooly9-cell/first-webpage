@@ -1,5 +1,6 @@
 /* 1. 공통 디자인 변수와 다크 모드 */
 :root {
+  color-scheme: light;
   --color-bg: #f8fafc;
   --color-text: #142439;
   --color-sub: #526177;
@@ -21,6 +22,7 @@
   --header-height: 70px;
 }
 [data-theme="dark"] {
+  color-scheme: dark;
   --color-bg: #101820;
   --color-text: #f2f6ff;
   --color-sub: #b6c3d4;
@@ -75,6 +77,14 @@ section { scroll-margin-top: calc(var(--header-height) + 16px); }
 .hero-content { flex: 1; }
 .eyebrow { color: var(--color-primary); font-size: .875rem; letter-spacing: .11em; font-weight: 800; margin-bottom: 12px; }
 .hero h1 { font-size: clamp(2.15rem, 5.2vw, 4rem); line-height: 1.28; letter-spacing: -.06em; word-break: keep-all; }
+/* 원문 공간을 유지하여 타이핑 중 문장이 밀리거나 높이가 변하지 않는다. */
+.typewriter { display: inline-grid; max-width: 100%; vertical-align: top; }
+.typewriter-reserve, .typewriter-text { grid-area: 1 / 1; }
+.typewriter-text { display: none; }
+.typewriter.is-typing .typewriter-reserve { opacity: 0; }
+.typewriter.is-typing .typewriter-text { display: block; }
+.typewriter.is-typing .typewriter-text::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-left: 2px; background: var(--color-primary); vertical-align: -.1em; animation: caret-blink .75s steps(1) infinite; }
+@keyframes caret-blink { 50% { opacity: 0; } }
 .hero-description { margin-top: 24px; color: var(--color-sub); font-size: 1.08rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 20px; border: 1px solid transparent; color: var(--color-primary-ink); background: var(--color-primary); border-radius: 10px; font-weight: 750; transition: transform .2s, box-shadow .2s; }
@@ -107,8 +117,11 @@ section { scroll-margin-top: calc(var(--header-height) + 16px); }
 
 /* 4. GitHub 프로젝트 카드: Grid */
 .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
-.filter-bar label { font-weight: 700; }
-.filter-bar select { padding: 8px 14px; background: var(--color-card); border: 1px solid var(--color-line); border-radius: 9px; }
+.filter-label { font-weight: 700; }
+.filter-buttons { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.filter-button { min-height: 44px; padding: 8px 15px; background: var(--color-card); border: 1px solid var(--color-line); border-radius: 999px; font-weight: 600; overflow-wrap: anywhere; }
+.filter-button:hover { border-color: var(--color-primary); }
+.filter-button[aria-pressed="true"] { color: var(--color-primary-ink); background: var(--color-primary); border-color: var(--color-primary); }
 .project-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-m); }
 .card { min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 24px; background: var(--color-card); box-shadow: var(--shadow); border: 1px solid var(--color-line); border-radius: var(--radius); transition: transform .2s, box-shadow .2s; }
 .card:hover { transform: translateY(-5px); box-shadow: 0 16px 36px rgba(34, 80, 150, .2); }
@@ -132,7 +145,11 @@ input::placeholder, textarea::placeholder { color: var(--color-sub); opacity: .8
 textarea { min-height: 150px; resize: vertical; }
 .form-group.invalid input, .form-group.invalid textarea { border-color: var(--color-danger); }
 .error-message { min-height: 1.3em; color: var(--color-danger); font-size: .875rem; }
-.success-message { color: var(--color-success); font-weight: 700; min-height: 1.5em; }
+.success-message { color: var(--color-sub); font-weight: 700; min-height: 1.5em; }
+.success-message[data-state="success"] { color: var(--color-success); }
+.success-message[data-state="error"] { color: var(--color-danger); }
+.contact-note { color: var(--color-sub); font-size: .9rem; }
+.contact-form .btn:disabled { opacity: .65; cursor: wait; transform: none; }
 .contact-form .btn { align-self: flex-start; }
 .footer { display: flex; flex-direction: column; gap: 12px; justify-content: center; align-items: center; border-top: 1px solid var(--color-line); padding: var(--space-l) var(--space-m); color: var(--color-sub); font-size: .9rem; text-align: center; }
 .social-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-m); }

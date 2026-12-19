@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="웹 개발을 공부하는 강관식의 반응형 포트폴리오">
   <title>강관식 | 포트폴리오</title>
-  <link rel="stylesheet" href="css/style.css?v=20261219-menu">
-  <script src="js/main.js?v=20261219-map-filter" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=20261219-bonus">
+  <script src="js/main.js?v=20261219-bonus" defer></script>
 </head>
 <body>
   <header class="header">
@@ -40,7 +40,7 @@
       <div class="hero-content">
         <p class="eyebrow">WEB DEVELOPMENT · PORTFOLIO</p>
         <h1>안녕하세요,<br>개발자 <span class="accent">강관식</span>입니다.</h1>
-        <p class="hero-description">쓰기 편한 화면을 만드는 걸 좋아해요.<br>작은 기능부터 하나씩 배우고, 끝까지 완성해 나갑니다.</p>
+        <p class="hero-description"><span class="typewriter"><span class="typewriter-reserve">쓰기 편한 화면을 만드는 걸 좋아해요.</span><span class="typewriter-text" aria-hidden="true"></span></span><br>작은 기능부터 하나씩 배우고, 끝까지 완성해 나갑니다.</p>
         <div class="hero-actions">
           <a class="btn" href="#projects">프로젝트 보러 가기</a>
           <a class="btn btn-outline" href="#contact">연락하기</a>
@@ -87,9 +87,9 @@
 
     <section id="projects" class="section reveal">
       <div class="section-heading"><p class="eyebrow">PROJECTS</p><h2>GitHub 프로젝트</h2><p>GitHub 공개 저장소를 실시간으로 불러옵니다.</p></div>
-      <div class="filter-bar" aria-label="프로젝트 언어 필터" hidden>
-        <label for="language-filter">사용 언어</label>
-        <select id="language-filter"><option value="">전체 언어</option></select>
+      <div class="filter-bar" role="group" aria-label="프로젝트 사용 언어" hidden>
+        <span class="filter-label">사용 언어</span>
+        <div id="language-filter" class="filter-buttons"></div>
       </div>
       <div class="project-list" aria-live="polite" aria-busy="true">
         <div class="status"><div class="spinner" aria-hidden="true"></div><p>프로젝트를 불러오는 중이에요...</p></div>
@@ -98,8 +98,10 @@
     </section>
 
     <section id="contact" class="section reveal">
-      <div class="section-heading"><p class="eyebrow">CONTACT</p><h2>연락하기</h2><p>문의 양식에 이름, 이메일, 메시지를 입력해 주세요. 이 미션의 양식은 입력 검증용이며 실제 발송되지 않습니다.</p></div>
-      <form class="contact-form" novalidate>
+      <div class="section-heading"><p class="eyebrow">CONTACT</p><h2>연락하기</h2><p>문의 양식에 이름, 이메일, 메시지를 입력해 주세요.</p></div>
+      <!-- Formspree에서 발급한 공개 폼 URL만 data-endpoint에 설정합니다. 비밀 키는 넣지 않습니다. -->
+      <form class="contact-form" method="post" data-endpoint="" novalidate aria-describedby="contact-note">
+        <p id="contact-note" class="contact-note">아직 이메일 수신 설정이 완료되지 않아 실제 발송되지 않습니다.</p>
         <div class="form-group">
           <label for="name">이름</label>
           <input id="name" name="name" type="text" autocomplete="name" placeholder="이름을 입력하세요" required aria-describedby="name-error">
@@ -115,8 +117,8 @@
           <textarea id="message" name="message" placeholder="남기고 싶은 이야기를 적어 주세요." required aria-describedby="message-error"></textarea>
           <p class="error-message" id="message-error" aria-live="polite"></p>
         </div>
-        <button type="submit" class="btn">보내기</button>
-        <p class="success-message" role="status"></p>
+        <button type="submit" class="btn" disabled>보내기</button>
+        <p class="success-message" role="status" data-state="idle"></p>
       </form>
     </section>
   </main>
@@ -125,7 +127,6 @@
     <p>© 2026 강관식. All rights reserved.</p>
     <ul class="social-links">
       <li><a href="https://github.com/kksdooly9-cell" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-      <li><a href="mailto:hello@example.com">Email (예시 주소)</a></li>
     </ul>
   </footer>
   <button class="scroll-top" type="button" aria-label="맨 위로 가기">↑</button>
