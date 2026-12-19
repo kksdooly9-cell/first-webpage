@@ -212,6 +212,13 @@ try:
             elif state['mode']=='network': route.abort()
             elif state['mode']=='empty': route.fulfill(json=[])
             elif state['mode']=='invalid': route.fulfill(json={'unexpected':'object'})
+            elif state['mode']=='mapped':
+                route.fulfill(json=[
+                    dict(name='mapped-project', description=None, language=None,
+                         html_url='https://github.com/kksdooly9-cell', stargazers_count=None,
+                         fork=False, unused_field='제거할 필드'),
+                    fixture[-1], None, dict(name='', fork=False)
+                ])
             elif state['mode']=='pages':
                 if 'page=2' in route.request.url: route.fulfill(json=fixture[1:])
                 else: route.fulfill(json=fixture[:1],headers={'Link':'<https://api.github.com/users/kksdooly9-cell/repos?page=2>; rel="next"','Access-Control-Expose-Headers':'Link'})
@@ -234,6 +241,18 @@ try:
         record('API 네트워크 장애 및 비정상 응답 형식 처리')
         state['mode']='pages';page.reload();loaded(page);assert page.locator('.card').count()==3
         record('API 페이지네이션: 다음 페이지 취합 및 fork 제외')
+        state['mode']='mapped';page.reload();loaded(page)
+        assert page.locator('.card').count()==1
+        assert page.locator('.card h3').inner_text()=='mapped-project'
+        assert page.locator('.card p').inner_text()=='아직 설명이 없어요.'
+        assert page.locator('.card-lang').inner_text()=='기타'
+        assert '★ 0' in page.locator('.card-meta').inner_text()
+        assert page.evaluate('Object.keys(projectState.repos[0]).sort()')==sorted(
+            ['name','description','language','html_url','stargazers_count'])
+        assert page.locator('#language-filter option').all_text_contents()==['전체 언어','기타']
+        page.locator('#language-filter').select_option('기타')
+        assert page.locator('.card').count()==1
+        record('API filter+map: 포크·이름 없는 항목 제외, 5개 필드 추출, 기본값과 기타 언어 필터')
         assert not errors,errors;record('모든 기본 흐름에서 JavaScript pageerror 0건')
         browser.close()
 finally:
