@@ -160,7 +160,7 @@ first1/
 
 ### 6-3. GitHub API 및 언어 필터
 
-페이지 열기/재시도 → `setProjectState({status: 'loading'})` → `fetch/await` → `response.ok` 확인, 포크 제외, 다음 페이지 취합 → `success/error/empty` → `renderProjects()`.
+페이지 열기/재시도 → `setProjectState({status: 'loading'})` → `fetch/await` → `response.ok` 확인, filter()로 포크·이름 없는 항목 제외, map()으로 카드용 필드 5개 변환, 다음 페이지 취합 → `success/error/empty` → `renderProjects()`.
 
 | 상태 | 표시 | 확인 방법 |
 |---|---|---|
@@ -169,7 +169,27 @@ first1/
 | error | 오류 안내 및 다시 시도 버튼 | F12 Network → Offline 후 새로고침; Online 복구 후 재시도 |
 | empty | 표시할 프로젝트 없음 안내 | 자동 테스트의 빈 배열 모의 응답 |
 
-보너스 언어 필터: 사용 언어 선택 → `filter` 상태 변경 → `filter()+map()` → 해당 카드 목록 다시 렌더링. 실제 프로젝트 데이터는 GitHub 공개 API에서만 가져옵니다. 모의 데이터는 테스트 코드에만 있습니다.
+**API 응답 가공 (filter → map):** `fetchProjects()`의 각 페이지에서 배열 메서드를 연결하여 필요한 저장소와 필드만 가져옵니다.
+
+```javascript
+const projects = data
+  .filter((repo) => repo && !repo.fork &&
+    typeof repo.name === 'string' && repo.name.trim() !== '')
+  .map((repo) => ({
+    name: repo.name,
+    description: repo.description || '아직 설명이 없어요.',
+    language: repo.language || '기타',
+    html_url: repo.html_url,
+    stargazers_count: repo.stargazers_count ?? 0
+  }));
+repos.push(...projects);
+```
+
+- `filter()`: 조건에 맞는 저장소만 남겨 새로운 배열을 만듭니다. 포크 및 이름 없는 항목을 제외합니다.
+- `map()`: 남은 각 저장소를 이름·설명·언어·링크·별 수로 구성된 새 객체로 변환하고, 설명·언어·별 수가 없을 경우 기본값을 적용합니다.
+- 원본 응답은 변경하지 않으며, 다음 페이지까지 동일하게 가공한 뒤 상태에 저장합니다.
+
+언어 필터: 사용 언어 선택 → `filter` 상태 변경 → `filter()+map()` → 해당 카드 목록 다시 렌더링. 실제 프로젝트 데이터는 GitHub 공개 API에서만 가져옵니다. 모의 데이터는 테스트 코드에만 있습니다.
 
 ### 6-4. 문의 폼
 
@@ -298,7 +318,7 @@ git log -1 --oneline
 #### 1-4. GitHub API 데이터 표시와 로딩/오류/빈 상태를 구분하는가?
 
 - **예상 답변:** `fetchProjects()`에서 본인 GitHub 공개 저장소를 요청한다. 요청 중에는 로딩 스피너, 정상 응답에 저장소가 있으면 카드, 표시할 저장소가 없으면 빈 상태 문구, 실패하면 오류 문구와 다시 시도 버튼을 표시한다. `projectState.status`를 이용하여 화면 상태를 구분한다.
-- 확인 위치: [js/main.js — API 상태별 화면과 요청](js/main.js#L193-L242).
+- 확인 위치: [js/main.js — API 상태별 화면과 요청](js/main.js#L193-L254).
 - 시연: 실제 사이트의 프로젝트 카드, 개발자 도구의 느린 네트워크/오프라인 설정 및 재시도, 선택 자동 테스트의 빈 응답 모의 검증. 모의 응답은 실제 저장소 데이터가 아니다.
 
 #### 1-5. 필수 입력 누락과 이메일 오류에 즉각 피드백하는가?
@@ -362,19 +382,19 @@ git log -1 --oneline
 #### 3-2. async/await와 try/catch를 이용하여 API 성공과 실패를 어떻게 분기하는가?
 
 - **예상 답변:** `async` 함수 내에서 `await fetch()`와 `await response.json()`으로 비동기 요청 및 응답 처리를 순서대로 작성한다. `response.ok`를 확인하고 HTTP 오류 또는 잘못된 응답 형식은 예외를 발생시킨다. 성공 시 저장소 목록에 따라 `success` 또는 `empty` 상태를 설정하며, 네트워크 오류나 예외는 `catch`에서 `error` 상태로 변경한다. `setProjectState()`가 화면을 다시 렌더링한다.
-- 확인 위치: [js/main.js — fetchProjects()](js/main.js#L214-L235).
+- 확인 위치: [js/main.js — fetchProjects()](js/main.js#L214-L247).
 
 #### 3-3. map, filter를 사용하여 GitHub 데이터를 카드 UI로 변환하는 절차는 무엇인가?
 
 1. `fetch()`로 GitHub API에 요청하고 `response.json()`으로 배열을 얻는다.
-2. `data.filter(repo => !repo.fork)`로 포크 저장소를 제외하고 여러 페이지의 목록을 합친다.
+2. `data.filter(...).map(...)`으로 포크·이름 없는 항목을 제외하고 카드에 필요한 5개 필드만 추출하여 기본값을 설정한다. 다음 페이지까지 가공한 목록을 합친다.
 3. `updateLanguageOptions()`에서 언어 목록을 생성한다.
 4. `renderProjects()`에서 선택한 언어로 저장소를 다시 `filter()`한다.
 5. `filtered.map(createCard)`로 각 저장소를 카드 HTML 문자열로 변환한다.
 6. `join('')`으로 HTML을 연결하고 `projectList.innerHTML`에 적용한다.
 
 - **예상 답변:** filter는 조건에 맞는 데이터를 골라내는 배열 메서드이며, map은 배열의 각 항목을 새로운 형태로 변환하는 메서드이다. 이 두 방법을 사용하여 필요한 저장소만 실제 프로젝트 카드로 표시한다.
-- 확인 위치: [js/main.js — 카드 생성·필터](js/main.js#L183-L213), [API 데이터 수집](js/main.js#L214-L230).
+- 확인 위치: [js/main.js — 카드 생성·필터](js/main.js#L183-L213), [API 데이터 수집](js/main.js#L214-L242).
 
 #### 3-4. Flexbox와 Grid를 어디에 사용했으며 각각 선택한 이유는 무엇인가?
 
