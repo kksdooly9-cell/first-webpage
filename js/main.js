@@ -183,10 +183,10 @@ const safeGithubUrl = (value) => {
 const createCard = ({ name, description, language, html_url, stargazers_count }) => `
   <article class="card">
     <h3>${escapeHTML(name)}</h3>
-    <p>${escapeHTML(description || '아직 설명이 없어요.')}</p>
+    <p>${escapeHTML(description)}</p>
     <div class="card-meta">
-      <span class="card-lang">${escapeHTML(language || '기타')}</span>
-      <span>★ ${escapeHTML(stargazers_count ?? 0)}</span>
+      <span class="card-lang">${escapeHTML(language)}</span>
+      <span>★ ${escapeHTML(stargazers_count)}</span>
     </div>
     <a href="${escapeHTML(safeGithubUrl(html_url))}" target="_blank" rel="noopener noreferrer">GitHub에서 보기</a>
   </article>`;
@@ -201,12 +201,12 @@ const renderProjects = () => {
   } else if (status === 'empty') {
     projectList.innerHTML = '<p class="status">표시할 프로젝트가 없습니다.</p>';
   } else {
-    const filtered = repos.filter((repo) => !filter || (repo.language || '기타') === filter);
+    const filtered = repos.filter((repo) => !filter || repo.language === filter);
     projectList.innerHTML = filtered.length ? filtered.map(createCard).join('') : '<p class="status">선택한 언어의 프로젝트가 없습니다.</p>';
   }
 };
 const updateLanguageOptions = (repos) => {
-  const languages = [...new Set(repos.map((repo) => repo.language || '기타'))].sort();
+  const languages = [...new Set(repos.map((repo) => repo.language))].sort();
   // 실제 DOM 요소로 옵션을 만들면 언어 이름을 안전하게 표시할 수 있다.
   languageFilter.replaceChildren(new Option('전체 언어', ''));
   languages.forEach((language) => languageFilter.add(new Option(language, language)));
@@ -221,7 +221,19 @@ const fetchProjects = async () => {
       if (!response.ok) throw new Error(`GitHub 요청 실패: HTTP ${response.status}`);
       const data = await response.json();
       if (!Array.isArray(data)) throw new Error('GitHub 응답이 목록이 아닙니다.');
-      repos.push(...data.filter((repo) => !repo.fork));
+      // filter(): 포크 및 이름이 없는 항목을 제외한다.
+      // map(): 화면에 필요한 다섯 가지 필드만 새 객체로 변환한다.
+      const projects = data
+        .filter((repo) => repo && !repo.fork &&
+          typeof repo.name === 'string' && repo.name.trim() !== '')
+        .map((repo) => ({
+          name: repo.name,
+          description: repo.description || '아직 설명이 없어요.',
+          language: repo.language || '기타',
+          html_url: repo.html_url,
+          stargazers_count: repo.stargazers_count ?? 0
+        }));
+      repos.push(...projects);
       // API의 다음 페이지가 있으면 이어서 가져온다.
       if (!/rel="next"/.test(response.headers.get('link') || '')) break;
       page += 1;
