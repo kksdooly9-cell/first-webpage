@@ -1,4 +1,4 @@
-"""Mission 1 로컬 자동 검증. 실제 GitHub 데이터 대신 명시적인 모의 응답을 사용한다.
+"""Mission 1 로컬 자동 검증. GitHub 및 Formspree 대신 명시적인 모의 응답을 사용하며 실제 이메일은 발송하지 않는다.
 Windows: python -m pip install playwright; python -m playwright install chromium
          python tests/check_mission.py
 환경변수 CHROME_EXECUTABLE 지정 시 설치된 Chromium 실행 파일을 사용한다.
@@ -62,7 +62,7 @@ try:
         assert page.locator('script[defer]').count()==1
         assert page.locator('main > section').count()==5 and page.locator('footer').count()==1
         assert page.locator('h1').count()==1
-        assert page.locator('label[for]').count()==4
+        assert page.locator('label[for]').count()==3
         assert page.locator('.nav').evaluate("e => getComputedStyle(e).display")=='flex'
         assert page.locator('.project-list').evaluate("e => getComputedStyle(e).display")=='grid'
         assert page.locator('script:not([src])').count()==0
@@ -98,9 +98,11 @@ try:
                 page.wait_for_timeout(400)
                 shot(page,f'projects-{width}')
         record('320/390/767/768/1023/1024/1440px 가로 넘침 없음; 768px 메뉴/방향, 1024px 간격, 카드 열 검증')
-        page.locator('#language-filter').select_option('CSS')
+        page.locator('.filter-button[data-language="CSS"]').click()
+        assert page.locator('.filter-button[data-language="CSS"]').get_attribute('aria-pressed')=='true'
         assert page.locator('.card').count()==1 and 'sample-css' in page.locator('.card').inner_text()
-        page.locator('#language-filter').select_option('')
+        page.locator('.filter-button[data-language=""]').click()
+        assert page.locator('.filter-button[data-language=""]').get_attribute('aria-pressed')=='true' and page.locator('.card').count()==3
         record('API 성공, fork 제외, 언어 필터')
         scroll(page,0)
         page.locator('.theme-toggle').click()
@@ -130,7 +132,27 @@ try:
         blocked.close()
         system=browser.new_page(color_scheme='dark');mock(system);system.goto(base);loaded(system)
         assert system.locator('html').get_attribute('data-theme')=='dark'
-        record('저장값 없는 환경에서 시스템 다크 모드 적용');system.close()
+        system.emulate_media(color_scheme='light')
+        system.wait_for_function("document.documentElement.dataset.theme==='light'")
+        system.locator('.theme-toggle').click()
+        system.emulate_media(color_scheme='dark')
+        system.emulate_media(color_scheme='light')
+        assert system.locator('html').get_attribute('data-theme')=='dark'
+        record('시스템 다크 모드 초기 감지·실시간 변경·사용자 선택 우선');system.close()
+        typing=browser.new_page(reduced_motion='no-preference');mock(typing);typing.goto(base,wait_until='domcontentloaded')
+        typing.wait_for_function("document.querySelector('.typewriter.is-typing .typewriter-text')?.textContent.length>0")
+        assert typing.locator('.typewriter-text').inner_text()!=typing.locator('.typewriter-reserve').text_content()
+        typing.wait_for_function("!document.querySelector('.typewriter').classList.contains('is-typing')")
+        assert typing.locator('.typewriter-reserve').is_visible()
+        typing.close();record('Hero 타이핑: 한 글자씩 표시 후 원문 유지')
+        # 모든 이메일 POST는 모의 처리하여 실제 수신자에 전송하지 않는다.
+        formspree_calls=[]
+        send_mode={'status':503}
+        def mock_submission(route):
+            formspree_calls.append(route.request.method)
+            route.fulfill(status=send_mode['status'], headers={'Access-Control-Allow-Origin':'*'}, json={'ok':send_mode['status']==200})
+        page.route('https://formspree.io/f/**',mock_submission)
+        page.locator('.contact-form').evaluate("e=>e.dataset.endpoint=''")
         page.locator('#contact').scroll_into_view_if_needed();page.wait_for_timeout(700)
         page.locator('button[type=submit]').click()
         assert page.locator('.form-group.invalid').count()==3
@@ -142,12 +164,22 @@ try:
         shot(page,'form-email-error')
         page.locator('#email').fill('tester@example.com');page.locator('#message').fill('검증 메시지')
         page.locator('button[type=submit]').click()
-        assert '정상적으로 완료' in page.locator('.success-message').inner_text()
+        assert '수신 설정' in page.locator('.success-message').inner_text()
+        assert page.locator('#name').input_value()=='검증 사용자' and not formspree_calls
+        page.locator('.contact-form').evaluate("e=>e.dataset.endpoint='https://formspree.io/f/mockbonus'")
+        page.locator('button[type=submit]').click()
+        page.wait_for_function("document.querySelector('.success-message').textContent.includes('실패')")
+        assert page.locator('#message').input_value()=='검증 메시지'
+        send_mode['status']=200
+        page.locator('button[type=submit]').click()
+        page.wait_for_function("document.querySelector('.success-message').dataset.state==='success'")
+        assert '정상적으로 접수' in page.locator('.success-message').inner_text()
+        assert formspree_calls==['POST','POST']
         assert page.locator('#name').input_value()=='' and page.locator('.form-group.invalid').count()==0
         shot(page,'form-success')
         page.locator('button[type=submit]').click()
         assert page.locator('.success-message').inner_text()=='' and page.locator('.form-group.invalid').count()==3
-        record('빈 필드, 이메일 형식 오류, 오류 해제, 첫 오류 포커스, 성공 안내 및 연속 제출 시 이전 성공 문구 제거')
+        record('문의 폼 검증, 미설정 전송 차단, Formspree 모의 HTTP 오류·성공, 재제출 및 값 보존/초기화')
         for y in (59,60,299,300):
             scroll(page,y)
             assert ('scrolled' in page.locator('.header').get_attribute('class'))==(y>=60)
@@ -202,6 +234,7 @@ try:
         record('768px 경계 변경 시 메뉴 상태 초기화')
         reduced=browser.new_page(reduced_motion='reduce');mock(reduced);reduced.goto(base);loaded(reduced)
         assert reduced.locator('#contact').evaluate("e=>getComputedStyle(e).opacity")=='1'
+        assert not reduced.locator('.typewriter.is-typing').count() and reduced.locator('.typewriter-reserve').is_visible()
         reduced.close();record('모션 감소 설정에서 애니메이션 없이 콘텐츠 표시')
         # API의 네 가지 UI를 매번 실제 브라우저 렌더링으로 확인. 응답만 모의 처리한다.
         page.set_viewport_size({'width':1024,'height':900})
@@ -249,13 +282,13 @@ try:
         assert '★ 0' in page.locator('.card-meta').inner_text()
         assert page.evaluate('Object.keys(projectState.repos[0]).sort()')==sorted(
             ['name','description','language','html_url','stargazers_count'])
-        assert page.locator('#language-filter option').all_text_contents()==['전체 언어','기타']
-        page.locator('#language-filter').select_option('기타')
+        assert page.locator('#language-filter .filter-button').all_text_contents()==['전체 언어','기타']
+        page.locator('.filter-button[data-language="기타"]').click()
         assert page.locator('.card').count()==1
         record('API filter+map: 포크·이름 없는 항목 제외, 5개 필드 추출, 기본값과 기타 언어 필터')
         assert not errors,errors;record('모든 기본 흐름에서 JavaScript pageerror 0건')
         browser.close()
 finally:
     server.shutdown()
-lines=['# 자동 브라우저 검증 결과','',f'- 실행 일자: {datetime.now().astimezone().strftime("%Y-%m-%d")}','- 검증 환경: Chromium 헤드리스, 로컬 HTTP 서버','- API: 테스트용 응답을 가로채 검증 (실제 GitHub 응답 또는 Pages 배포 검증이 아님)','- 증빙: `images/evidence/`에 저장한 실제 브라우저 캡처','',f'## 검증 결과 ({len(results)}개 테스트 그룹 통과)','']+['- '+r for r in results]+['','## 반응형 실측 결과','','| 화면폭(px) | 문서폭(px) | Hero 방향 | 기본 메뉴 표시 | Hero 간격 | 카드 열 수 (3개 가상 카드) |','|---:|---:|---|---|---:|---:|']+['| '+' | '.join(map(str,row))+' |' for row in layout]
+lines=['# 자동 브라우저 검증 결과','',f'- 실행 일자: {datetime.now().astimezone().strftime("%Y-%m-%d")}','- 검증 환경: Chromium 헤드리스, 로컬 HTTP 서버','- API: GitHub 및 Formspree 테스트용 응답을 가로채 검증 (실제 API·수신·Pages 배포 검증이 아님)','- 증빙: `images/evidence/`에 저장한 실제 브라우저 캡처','',f'## 검증 결과 ({len(results)}개 테스트 그룹 통과)','']+['- '+r for r in results]+['','## 반응형 실측 결과','','| 화면폭(px) | 문서폭(px) | Hero 방향 | 기본 메뉴 표시 | Hero 간격 | 카드 열 수 (3개 가상 카드) |','|---:|---:|---|---|---:|---:|']+['| '+' | '.join(map(str,row))+' |' for row in layout]
 (ROOT/'logs'/'automated-test-results.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
