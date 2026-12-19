@@ -28,21 +28,36 @@ const updateMenuButton = (isOpen) => {
   hamburger.setAttribute('aria-expanded', String(isOpen));
   hamburger.setAttribute('aria-label', isOpen ? '메뉴 닫기' : '메뉴 열기');
 };
-const closeMenu = () => {
+const closeMenu = (restoreFocus = false) => {
   navMenu.classList.remove('active');
+  header.classList.remove('menu-open');
   updateMenuButton(false);
+  if (restoreFocus === true) hamburger.focus();
 };
-hamburger.addEventListener('click', () => {
+hamburger.addEventListener('click', (event) => {
   const isOpen = navMenu.classList.toggle('active');
+  header.classList.toggle('menu-open', isOpen);
   updateMenuButton(isOpen);
+  // 키보드로 열었을 때 첫 메뉴로 바로 이동한다.
+  if (isOpen && event.detail === 0) navMenu.querySelector('a').focus();
 });
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && navMenu.classList.contains('active')) {
-    closeMenu();
-    hamburger.focus();
+    closeMenu(true);
   }
 });
-window.matchMedia('(min-width: 768px)').addEventListener('change', closeMenu);
+// 메뉴와 버튼 밖을 클릭하거나 다른 곳으로 포커스가 이동하면 닫는다.
+const closeOutside = (event) => {
+  if (navMenu.classList.contains('active') &&
+      !navMenu.contains(event.target) && !hamburger.contains(event.target)) {
+    closeMenu();
+  }
+};
+document.addEventListener('click', closeOutside);
+document.addEventListener('focusin', closeOutside);
+window.matchMedia('(min-width: 768px)').addEventListener('change', () => {
+  closeMenu(navMenu.contains(document.activeElement));
+});
 
 // 2. 부드러운 스크롤
 navLinks.forEach((link) => {
@@ -50,7 +65,13 @@ navLinks.forEach((link) => {
     const target = document.querySelector(link.getAttribute('href'));
     if (!target) return;
     event.preventDefault();
+    const fromDropdown = navMenu.contains(link);
     closeMenu();
+    if (fromDropdown) {
+      // 숨겨진 메뉴에 포커스가 남지 않도록 이동할 섹션에 포커스를 준다.
+      target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    }
     target.scrollIntoView({ behavior: scrollBehavior() });
   });
 });

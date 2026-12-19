@@ -20,6 +20,16 @@ https://kksdooly9-cell.github.io/first-webpage/
 3. Live Server 확장 프로그램 설치
 4. index.html에서 Open with Live Server 실행
 
+## 햄버거 메뉴바 이용 방법 (2026-12-19 개선)
+
+- 모바일뿐 아니라 태블릿·PC에서도 오른쪽 상단의 세 줄 메뉴 버튼(☰)을 누르면 홈·소개·기술·프로젝트·연락하기 메뉴가 열린다.
+- 열리면 버튼이 X 모양으로 바뀌며, 다시 누르거나 메뉴 선택, 바깥 클릭, Esc 키로 닫힌다.
+- 768px 이상은 기존 가로 빠른 이동 메뉴도 유지한다. 768px 미만은 햄버거 메뉴만 표시한다.
+- 키보드로 메뉴를 열면 첫 링크에 포커스가 이동하고 Esc를 누르면 버튼으로 돌아온다. 메뉴 링크를 누르면 해당 섹션까지 부드럽게 이동한다.
+- 다크 모드에서도 같은 색상 변수로 표시되며, 화면 높이가 낮으면 메뉴 내부를 스크롤할 수 있다.
+
+확인: [실제 배포 사이트](https://kksdooly9-cell.github.io/first-webpage/) · [반응형 비교 도구](https://kksdooly9-cell.github.io/first-webpage/tests/responsive-preview.html)
+
 ## 1. 개발 환경
   - HTML5
   - CSS3
@@ -98,7 +108,7 @@ first1/
 | 모바일 퍼스트 | 768px(태블릿), 1024px(데스크톱) 미디어 쿼리 |
 | hover, transition, 그림자 | .btn, .card |
 | defer, 외부 JS | index.html의 script defer, 인라인 이벤트/스타일 없음 |
-| 햄버거 메뉴 | classList.toggle('active'), 링크 클릭 시 자동 닫힘 |
+| 햄버거 메뉴 | 모바일·태블릿·PC 공통, classList.toggle('active'), X 아이콘, 링크·바깥 클릭·Esc로 닫힘 |
 | 부드러운 스크롤 | scrollIntoView, scrollTo |
 | 헤더 및 맨 위 버튼 | scroll 이벤트 + classList.toggle |
 | 다크 모드 상태 유지 | localStorage.getItem/setItem 및 renderTheme |
@@ -132,9 +142,9 @@ first1/
 
 | 사용자 행동 / 조건 | 상태 변경·핵심 함수 | 결과 화면 및 검증 방법 |
 |---|---|---|
-| 모바일 햄버거 클릭 | `classList.toggle('active')`, `updateMenuButton` | 세로 메뉴 열림/닫힘, `aria-expanded` 갱신 |
+| 모든 화면에서 햄버거 클릭 | `classList.toggle('active')`, `updateMenuButton` | 세로 메뉴 열림/닫힘, X 전환 및 `aria-expanded` 갱신 |
 | 메뉴 링크 클릭 또는 Esc | `closeMenu`, `scrollIntoView` | 링크 섹션으로 부드럽게 이동, 모바일 메뉴 자동 닫힘; Esc는 버튼 포커스 복귀 |
-| 768px 경계 넘김 | `matchMedia`의 change 이벤트, `closeMenu` | 화면 너비 변경 후 이전 모바일 열린 상태 제거 |
+| 768px 경계 넘김 | `matchMedia`의 change 이벤트, `closeMenu` | 화면 너비 변경 후 열린 메뉴 상태 제거 |
 | 스크롤 60px 이상 | `updateScroll` → `.header.scrolled` | 고정 헤더에 배경·그림자 표시, 상단 복귀 시 제거 |
 | 스크롤 300px 이상 | `updateScroll` → `.scroll-top.show` | 맨 위로 버튼 표시; 클릭하면 `scrollTo({top: 0})`, 300px 미만에서 숨김 |
 | 섹션이 화면에 진입 | `IntersectionObserver`의 threshold 0.2, `classList.add('show')`, `unobserve` | About 등 콘텐츠가 한 번 부드럽게 나타남 |
@@ -169,7 +179,7 @@ first1/
 
 ### 평가 보완: 최신 브레이크포인트 비교 (실제 Pages)
 
-390px, 768px, 1024px의 별도 브라우저 캡처입니다. 측정 패널의 프레임 폭과 문서폭, 적용된 메뉴와 Hero 방향을 확인할 수 있습니다.
+아래는 2026-12-17 당시 390px, 768px, 1024px의 별도 브라우저 캡처입니다. 2026-12-19 개선 후에는 모든 화면에 햄버거 메뉴 버튼도 표시됩니다. 측정 패널의 프레임 폭과 문서폭, 적용된 메뉴와 Hero 방향을 확인할 수 있습니다.
 
 **모바일 390px** — 세로 배치, 햄버거 메뉴
 
@@ -269,32 +279,32 @@ git log -1 --oneline
 
 #### 1-1. 브라우저 창을 줄이면 모바일 레이아웃으로 변경되는가?
 
-- **예상 답변:** 기본 스타일은 모바일 화면을 기준으로 세로 배치한다. 화면 폭이 768px 이상이면 일반 가로 메뉴와 Hero/소개 가로 배치를 적용하고, 1024px 이상이면 Hero 간격과 섹션 여백 등을 조정한다. 프로젝트 카드는 Grid의 `auto-fit`과 `minmax()`를 이용하여 가용 공간에 맞게 배치한다.
-- 확인 위치: [css/style.css — 반응형 미디어 쿼리](css/style.css#L138-L158), [실제 반응형 비교 도구](https://kksdooly9-cell.github.io/first-webpage/tests/responsive-preview.html).
+- **예상 답변:** 기본 스타일은 모바일 화면을 기준으로 세로 배치한다. 화면 폭이 768px 이상이면 햄버거 버튼과 일반 가로 빠른 이동 메뉴를 함께 표시하며 Hero/소개 가로 배치를 적용하고, 1024px 이상이면 Hero 간격과 섹션 여백 등을 조정한다. 프로젝트 카드는 Grid의 `auto-fit`과 `minmax()`를 이용하여 가용 공간에 맞게 배치한다.
+- 확인 위치: [css/style.css — 반응형 미디어 쿼리](css/style.css#L146-L166), [실제 반응형 비교 도구](https://kksdooly9-cell.github.io/first-webpage/tests/responsive-preview.html).
 - 시연: 390px → 768px → 1024px로 변경하여 메뉴 및 Hero 배치를 비교한다.
 
 #### 1-2. 다크/라이트 모드 전환 및 새로고침 후 유지가 가능한가?
 
 - **예상 답변:** 테마 버튼을 누르면 `theme`을 바꾸고 `localStorage`의 `theme` 키에 저장한다. `renderTheme()`가 HTML의 `data-theme`, 버튼 문구, 접근성 속성을 갱신한다. 새로고침하면 `readTheme()`가 저장값을 읽어 테마를 유지하며, 저장값이 없거나 접근이 차단되면 시스템의 기본 테마를 사용한다.
-- 확인 위치: [js/main.js — 테마](js/main.js#L70-L91), [css/style.css — 테마 변수](css/style.css#L2-L38).
+- 확인 위치: [js/main.js — 테마](js/main.js#L91-L112), [css/style.css — 테마 변수](css/style.css#L2-L38).
 - 시연: 다크 모드 클릭 → 새로고침 → 다크 모드 유지 → 라이트 모드 복귀.
 
 #### 1-3. 햄버거 메뉴, 스크롤 애니메이션, 맨 위로 가기 버튼이 동작하는가?
 
-- **예상 답변:** 햄버거 클릭 시 `active` 클래스와 `aria-expanded`를 변경하며 메뉴 링크를 선택하면 자동으로 닫힌다. `IntersectionObserver`는 임계값 0.2로 각 구역의 화면 진입을 관찰하고 `show` 클래스로 등장 효과를 적용한다. 스크롤이 60px 이상이면 헤더 스타일을 변경하고, 300px 이상이면 맨 위로 가기 버튼을 표시한다.
-- 확인 위치: [js/main.js — 메뉴와 스크롤](js/main.js#L26-L68), [스크롤 애니메이션](js/main.js#L93-L105).
-- 시연: 모바일 메뉴 열기/닫기 → 소개 이동 → 스크롤 → 맨 위 버튼 클릭.
+- **예상 답변:** 모바일과 PC에서 햄버거 클릭 시 `active` 클래스와 `aria-expanded`를 변경하고 아이콘을 X로 바꾸며 메뉴 링크 선택, 버튼 재클릭, 외부 클릭, Esc 키로 자동 닫힌다. `IntersectionObserver`는 임계값 0.2로 각 구역의 화면 진입을 관찰하고 `show` 클래스로 등장 효과를 적용한다. 스크롤이 60px 이상이면 헤더 스타일을 변경하고, 300px 이상이면 맨 위로 가기 버튼을 표시한다.
+- 확인 위치: [js/main.js — 메뉴와 스크롤](js/main.js#L26-L90), [스크롤 애니메이션](js/main.js#L114-L126).
+- 시연: 모바일·PC 메뉴 열기/닫기 → 소개 이동 → 스크롤 → 맨 위 버튼 클릭.
 
 #### 1-4. GitHub API 데이터 표시와 로딩/오류/빈 상태를 구분하는가?
 
 - **예상 답변:** `fetchProjects()`에서 본인 GitHub 공개 저장소를 요청한다. 요청 중에는 로딩 스피너, 정상 응답에 저장소가 있으면 카드, 표시할 저장소가 없으면 빈 상태 문구, 실패하면 오류 문구와 다시 시도 버튼을 표시한다. `projectState.status`를 이용하여 화면 상태를 구분한다.
-- 확인 위치: [js/main.js — API 상태별 화면과 요청](js/main.js#L172-L221).
+- 확인 위치: [js/main.js — API 상태별 화면과 요청](js/main.js#L193-L242).
 - 시연: 실제 사이트의 프로젝트 카드, 개발자 도구의 느린 네트워크/오프라인 설정 및 재시도, 선택 자동 테스트의 빈 응답 모의 검증. 모의 응답은 실제 저장소 데이터가 아니다.
 
 #### 1-5. 필수 입력 누락과 이메일 오류에 즉각 피드백하는가?
 
 - **예상 답변:** 입력 또는 제출 시 `checkField()`가 이름·이메일·메시지의 빈 값과 이메일 정규식 조건을 확인한다. 오류 메시지와 `invalid` 클래스, `aria-invalid`를 갱신하며 제출 시 첫 오류 필드에 포커스를 이동한다. 정상 입력 시 성공 문구를 표시하고 폼을 초기화한다. 이 미션은 입력 검증 실습으로 실제 이메일은 발송하지 않는다.
-- 확인 위치: [js/main.js — 폼 유효성 검사](js/main.js#L107-L143), [index.html — 문의 폼](index.html#L93-L114).
+- 확인 위치: [js/main.js — 폼 유효성 검사](js/main.js#L128-L164), [index.html — 문의 폼](index.html#L100-L121).
 - 시연: 빈 폼 제출 → 잘못된 이메일 입력 → 정상 입력 및 성공 안내 → 빈 폼 재제출.
 
 ### 항목 2. 개발 기술 및 기본 원리 (4문항)
@@ -322,7 +332,7 @@ git log -1 --oneline
 | `footer` | 저작권과 하단 링크 |
 
 - **예상 답변:** 화면 모양만이 아니라 콘텐츠의 의미와 역할을 기준으로 태그를 선택하였다. 이렇게 하면 개발자와 보조기술이 문서 구조를 쉽게 이해할 수 있어 접근성과 유지보수성이 좋아진다.
-- 확인 위치: [index.html](index.html), [js/main.js — article 카드](js/main.js#L162-L171).
+- 확인 위치: [index.html](index.html), [js/main.js — article 카드](js/main.js#L183-L192).
 
 #### 2-3. CSS 변수(:root)를 사용한 이유와 장점은 무엇인가?
 
@@ -339,7 +349,7 @@ git log -1 --oneline
 | 유지보수 | HTML과 동작 코드가 결합됨 | JS에서 일관되게 관리 |
 
 - **예상 답변:** HTML을 구조에 집중시키고 모든 이벤트를 JavaScript 파일에서 관리하기 위해 `addEventListener()`를 선택하였다. 버튼 클릭, 스크롤, 입력, 제출, 언어 변경 등 다양한 이벤트를 각각 등록할 수 있다.
-- 확인 위치: [js/main.js — 메뉴 이벤트](js/main.js#L26-L45), [폼 이벤트](js/main.js#L125-L143).
+- 확인 위치: [js/main.js — 메뉴 이벤트](js/main.js#L26-L78), [폼 이벤트](js/main.js#L146-L164).
 
 ### 항목 3. JavaScript 및 레이아웃 응용 (4문항)
 
@@ -347,12 +357,12 @@ git log -1 --oneline
 
 - **예상 답변:** 다크 모드를 예로 들면, 사용자의 버튼 클릭이 이벤트이고, `theme` 변수의 변경과 저장이 상태 변경이며, `renderTheme()` 호출을 통한 HTML 속성·버튼 표시 변경이 화면 업데이트이다.
 - 실제 흐름: `themeToggle.addEventListener('click', ...)` → `theme` 변경 → `localStorage.setItem()` → `renderTheme()` → `data-theme`에 따른 CSS 적용.
-- 확인 위치: [js/main.js — 테마 상태 흐름](js/main.js#L70-L91).
+- 확인 위치: [js/main.js — 테마 상태 흐름](js/main.js#L91-L112).
 
 #### 3-2. async/await와 try/catch를 이용하여 API 성공과 실패를 어떻게 분기하는가?
 
 - **예상 답변:** `async` 함수 내에서 `await fetch()`와 `await response.json()`으로 비동기 요청 및 응답 처리를 순서대로 작성한다. `response.ok`를 확인하고 HTTP 오류 또는 잘못된 응답 형식은 예외를 발생시킨다. 성공 시 저장소 목록에 따라 `success` 또는 `empty` 상태를 설정하며, 네트워크 오류나 예외는 `catch`에서 `error` 상태로 변경한다. `setProjectState()`가 화면을 다시 렌더링한다.
-- 확인 위치: [js/main.js — fetchProjects()](js/main.js#L193-L214).
+- 확인 위치: [js/main.js — fetchProjects()](js/main.js#L214-L235).
 
 #### 3-3. map, filter를 사용하여 GitHub 데이터를 카드 UI로 변환하는 절차는 무엇인가?
 
@@ -364,7 +374,7 @@ git log -1 --oneline
 6. `join('')`으로 HTML을 연결하고 `projectList.innerHTML`에 적용한다.
 
 - **예상 답변:** filter는 조건에 맞는 데이터를 골라내는 배열 메서드이며, map은 배열의 각 항목을 새로운 형태로 변환하는 메서드이다. 이 두 방법을 사용하여 필요한 저장소만 실제 프로젝트 카드로 표시한다.
-- 확인 위치: [js/main.js — 카드 생성·필터](js/main.js#L162-L192), [API 데이터 수집](js/main.js#L193-L209).
+- 확인 위치: [js/main.js — 카드 생성·필터](js/main.js#L183-L213), [API 데이터 수집](js/main.js#L214-L230).
 
 #### 3-4. Flexbox와 Grid를 어디에 사용했으며 각각 선택한 이유는 무엇인가?
 
@@ -374,7 +384,7 @@ git log -1 --oneline
 | Grid | 프로젝트 목록(`.project-list`) | 행과 열에 여러 카드를 배치하고 가용 폭에 따라 열 개수를 자동 조절하기에 적합 |
 
 - **예상 답변:** 메뉴는 한 방향 정렬이 중요하여 Flexbox를 선택하였다. 프로젝트 카드는 여러 행과 열로 배열해야 하므로 Grid의 `repeat(auto-fit, minmax(min(100%, 260px), 1fr))`를 사용하여 반응형 카드 레이아웃을 구성하였다.
-- 확인 위치: [css/style.css — 메뉴 Flexbox](css/style.css#L51), [프로젝트 Grid](css/style.css#L104), [미디어 쿼리](css/style.css#L138-L158).
+- 확인 위치: [css/style.css — 메뉴 Flexbox](css/style.css#L51), [프로젝트 Grid](css/style.css#L112), [미디어 쿼리](css/style.css#L146-L166).
 
 ### 항목 4. 상태 관리 및 설계 방식 (2문항)
 
@@ -397,12 +407,12 @@ const setProjectState = (newState) => {
 | `filter` | 선택된 프로젝트 언어 |
 
 - **예상 답변:** 관련 상태를 객체로 묶으면 현재 상태를 한눈에 확인하고 `setProjectState()`를 통해 변경과 렌더링을 일관되게 처리할 수 있다. 개별 변수로 구현하는 것도 가능하지만 연관된 값이 많아질수록 동기화와 유지보수가 어려워진다. 단순한 테마 값은 개별 변수 `theme`으로 관리하고, 상태가 여러 개인 프로젝트 영역은 객체로 관리하였다.
-- 확인 위치: [js/main.js — projectState](js/main.js#L145-L150), [상태에 따른 화면 렌더링](js/main.js#L172-L186).
+- 확인 위치: [js/main.js — projectState](js/main.js#L166-L171), [상태에 따른 화면 렌더링](js/main.js#L193-L207).
 
 #### 4-2. 모바일 퍼스트로 설계한 이유는 무엇인가?
 
 - **예상 답변:** 좁은 모바일 화면에서 필요한 기본 콘텐츠와 레이아웃을 먼저 정의한 뒤, 더 넓은 화면에서 미디어 쿼리의 `min-width: 768px` 및 `min-width: 1024px` 조건을 통해 배치와 간격을 확장하였다. 이를 통해 기본 스타일의 중복을 줄이고 작은 화면부터 넓은 화면까지 단계적으로 대응할 수 있다.
-- 확인 위치: [css/style.css — 기본 Hero 스타일](css/style.css#L66), [모바일 퍼스트 미디어 쿼리](css/style.css#L137-L158).
+- 확인 위치: [css/style.css — 기본 Hero 스타일](css/style.css#L74), [모바일 퍼스트 미디어 쿼리](css/style.css#L145-L166).
 
 ### 평가 준비 및 검증 범위
 
