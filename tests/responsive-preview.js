@@ -16,9 +16,9 @@ const inspect = () => {
     const full = doc.documentElement.scrollWidth;
     const client = doc.documentElement.clientWidth;
     const hero = win.getComputedStyle(doc.querySelector('.hero'));
-    const menu = win.getComputedStyle(doc.querySelector('.hamburger')).display;
+    const desktopNav = win.getComputedStyle(doc.querySelector('.desktop-nav')).display;
     const layout = hero.flexDirection === 'column' ? '세로' : '가로';
-    const nav = menu === 'none' ? '일반 메뉴' : '햄버거 메뉴';
+    const nav = desktopNav === 'none' ? '햄버거 메뉴' : '일반 메뉴 + 햄버거 메뉴';
     measure.textContent = `${win.innerWidth}px · 내용 ${client}px / 문서 ${full}px · ${full <= client ? '가로 넘침 없음' : '가로 넘침 있음'} · ${nav} · Hero ${layout} 배치 · 간격 ${hero.gap}`;
   } catch { measure.textContent = '프레임에 접근할 수 없습니다. 원본 사이트를 다시 여세요.'; }
 };

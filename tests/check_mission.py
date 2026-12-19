@@ -77,10 +77,11 @@ try:
             measure=page.evaluate('''() => ({width:innerWidth,content:document.documentElement.scrollWidth,
                 hero:getComputedStyle(document.querySelector('.hero')).flexDirection,
                 gap:getComputedStyle(document.querySelector('.hero')).gap,
-                nav:getComputedStyle(document.querySelector('.nav-menu')).display,
+                nav:getComputedStyle(document.querySelector('.desktop-nav')).display,
                 columns:getComputedStyle(document.querySelector('.project-list')).gridTemplateColumns.split(' ').length})''')
             assert measure['content']<=width, f'overflow {width}: {measure}'
-            assert page.locator('.hamburger').is_visible()==(width<768)
+            assert page.locator('.hamburger').is_visible()
+            assert not page.locator('.nav-menu').is_visible()
             assert measure['hero']==('column' if width<768 else 'row')
             assert measure['gap']==('44px' if width<1024 else '70px')
             assert measure['nav']==('none' if width<768 else 'flex')
@@ -164,6 +165,41 @@ try:
         assert not page.locator('.nav-menu').is_visible()
         page.wait_for_function("document.querySelector('#about').classList.contains('show')")
         record('모바일 메뉴 열기, Esc 닫기, 앵커 이동 후 자동 닫기, aria-expanded, 스크롤 등장 애니메이션')
+        # PC에서도 가로 메뉴와 햄버거 버튼을 함께 제공한다.
+        for width in (768, 1024, 1440):
+            page.set_viewport_size({'width':width,'height':900})
+            scroll(page,0)
+            assert page.locator('.desktop-nav').is_visible()
+            assert page.locator('.hamburger').is_visible()
+            assert not page.locator('.nav-menu').is_visible()
+            page.locator('.hamburger').click()
+            assert page.locator('.nav-menu').is_visible()
+            assert page.locator('.hamburger').get_attribute('aria-expanded')=='true'
+            assert page.locator('.nav-menu a').count()==5
+            assert page.locator('.nav-menu a').all_text_contents()==page.locator('.desktop-nav a').all_text_contents()
+            if width==1024: shot(page,'desktop-hamburger-menu')
+            page.locator('.hamburger').click()
+            assert not page.locator('.nav-menu').is_visible()
+            page.locator('.hamburger').focus()
+            page.keyboard.press('Enter')
+            assert page.locator('.nav-menu a').first.evaluate('e=>e===document.activeElement')
+            page.keyboard.press('Escape')
+            assert page.locator('.hamburger').evaluate('e=>e===document.activeElement')
+            page.locator('.hamburger').click()
+            page.locator('h1').click()
+            assert not page.locator('.nav-menu').is_visible()
+            page.locator('.hamburger').click()
+            page.locator('.nav-menu a[href="#skills"]').click()
+            assert not page.locator('.nav-menu').is_visible()
+            assert page.locator('#skills').evaluate('e=>e===document.activeElement')
+        record('태블릿/PC 햄버거 메뉴: 5개 링크, 버튼 토글, Enter/Esc, 외부 클릭, 링크 이동 및 포커스')
+        page.set_viewport_size({'width':390,'height':844})
+        scroll(page,0)
+        page.locator('.hamburger').click()
+        page.set_viewport_size({'width':768,'height':900})
+        assert not page.locator('.nav-menu').is_visible()
+        assert page.locator('.hamburger').get_attribute('aria-expanded')=='false'
+        record('768px 경계 변경 시 메뉴 상태 초기화')
         reduced=browser.new_page(reduced_motion='reduce');mock(reduced);reduced.goto(base);loaded(reduced)
         assert reduced.locator('#contact').evaluate("e=>getComputedStyle(e).opacity")=='1'
         reduced.close();record('모션 감소 설정에서 애니메이션 없이 콘텐츠 표시')
