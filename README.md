@@ -38,7 +38,7 @@ https://kksdooly9-cell.github.io/first-webpage/
 |---|---|---|
 | 1. 프로젝트 필터링 | GitHub 언어별 버튼 자동 생성, `array.filter()`와 `map()`, 선택 버튼 `aria-pressed` 표시, 전체 복귀 | 구현 완료 |
 | 2. 타이핑 효과 | Hero 소개 문장 한 글자씩 65ms 간격 표시, 완료 후 원문 유지, 모션 감소 설정 존중 | 구현 완료 |
-| 3. 폼 실제 전송 | Formspree POST 연동, 입력 검사·전송 중 중복 방지·성공/실패 처리 | 연동 코드 완료, 수신 주소 발급 및 실제 수신 확인 필요 |
+| 3. 폼 실제 전송 | Formspree POST 연동, 입력 검사·전송 중 중복 방지·성공/실패 처리 | 수신 주소 설정 완료, 실제 이메일 도착 확인 필요 |
 | 4. 시스템 다크 모드 감지 | `matchMedia('(prefers-color-scheme: dark)')` 초기/변경 감지, 수동 선택 우선 | 구현 완료 |
 
 ### Formspree 수신 주소 발급 및 연결 (보너스 3번)
@@ -46,10 +46,10 @@ https://kksdooly9-cell.github.io/first-webpage/
 1. [Formspree 가입](https://formspree.io/register) 후 이메일 주소를 인증합니다.
 2. 대시보드의 **+ → New Form**에서 폼을 생성하고 수신 메일 설정을 확인합니다.
 3. 생성한 폼의 **Integration** 탭에서 `https://formspree.io/f/실제발급ID` 형태의 Endpoint를 복사합니다.
-4. `index.html`의 문의 폼에 있는 `data-endpoint=""`에 해당 **공개 폼 URL**을 입력합니다. 비밀번호나 API 비밀 키를 저장소에 넣지 않습니다.
+4. `index.html`의 문의 폼에 있는 `data-endpoint`에 해당 **공개 폼 URL**을 입력합니다. 비밀번호나 API 비밀 키를 저장소에 넣지 않습니다.
 5. 수정 후 GitHub에 반영하고, 웹페이지에서 본인의 테스트 이름·회신 이메일·메시지를 입력해 발송합니다. Formspree 대시보드의 제출 내역과 실제 수신함에서 도착을 확인해야 보너스 3번이 최종 완료됩니다.
 
-현재 수신 주소가 제공되지 않아 `data-endpoint=""`로 두었습니다. 미설정인 경우 외부 요청을 보내지 않으며 실제 전송 성공을 표시하지 않습니다. 성공·실패·중복 제출은 별도의 모의 응답으로 검증합니다. 설정된 경우에만 입력한 이름·이메일·메시지가 Formspree로 전송된다는 사실을 폼에 표시합니다.
+2026-12-19 사용자에게 발급받은 공개 폼 URL `https://formspree.io/f/xoewnrnv`을 `index.html`의 `data-endpoint`에 설정했습니다. 실제 이메일 도착은 수신함에서 확인해야 합니다. 미설정인 경우 외부 요청을 보내지 않으며 실제 전송 성공을 표시하지 않습니다. 성공·실패·중복 제출은 별도의 모의 응답으로 검증합니다. 설정된 경우에만 입력한 이름·이메일·메시지가 Formspree로 전송된다는 사실을 폼에 표시합니다.
 
 공식 안내: [Formspree HTML Form](https://help.formspree.io/articles/building-your-form/building-an-html-form/).
 
