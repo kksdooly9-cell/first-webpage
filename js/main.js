@@ -88,28 +88,66 @@ scrollTopBtn.addEventListener('click', () => {
 });
 updateScroll();
 
-// 4. 테마 상태: 클릭 → theme 변경 및 저장 → 화면 업데이트
-const readTheme = () => {
+// 4. 시스템 테마 감지 + 사용자가 직접 선택한 테마 우선
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+const readThemePreference = () => {
   try {
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark' || savedTheme === 'light') return savedTheme;
-  } catch {
-    // 저장소 사용이 차단된 환경에서도 현재 페이지에서 테마 전환 가능
-  }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  } catch { /* 저장소가 차단되어도 현재 페이지에서는 전환 가능 */ }
+  return null;
 };
-let theme = readTheme();
+let manualTheme = readThemePreference();
+let theme = manualTheme || (systemTheme.matches ? 'dark' : 'light');
 const renderTheme = () => {
   root.dataset.theme = theme;
   themeToggle.textContent = theme === 'dark' ? '라이트 모드' : '다크 모드';
   themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
 };
 renderTheme();
+systemTheme.addEventListener('change', (event) => {
+  // 사용자가 직접 선택하지 않았다면 운영체제 설정 변경을 실시간 반영한다.
+  if (manualTheme === null) {
+    theme = event.matches ? 'dark' : 'light';
+    renderTheme();
+  }
+});
 themeToggle.addEventListener('click', () => {
   theme = theme === 'dark' ? 'light' : 'dark';
+  manualTheme = theme;
   try { localStorage.setItem('theme', theme); } catch { /* 설정 저장 제한 */ }
   renderTheme();
 });
+
+// 4-1. Hero 타이핑: 각 글자를 일정 간격으로 표시하고 한 번만 실행한다.
+const startTypewriter = () => {
+  const typewriter = document.querySelector('.typewriter');
+  const original = typewriter.querySelector('.typewriter-reserve');
+  const animated = typewriter.querySelector('.typewriter-text');
+  if (reduceMotion.matches) return;
+  const chars = Array.from(original.textContent);
+  let index = 0;
+  let timer;
+  const finish = () => {
+    clearTimeout(timer);
+    typewriter.classList.remove('is-typing');
+    animated.textContent = '';
+    reduceMotion.removeEventListener('change', onMotionChange);
+  };
+  const onMotionChange = (event) => { if (event.matches) finish(); };
+  const typeNext = () => {
+    if (index >= chars.length) {
+      finish();
+      return;
+    }
+    animated.textContent += chars[index++];
+    timer = setTimeout(typeNext, 65);
+  };
+  typewriter.classList.add('is-typing');
+  reduceMotion.addEventListener('change', onMotionChange);
+  typeNext();
+};
+startTypewriter();
 
 // 5. 화면에 20% 진입하면 구역을 한 번 나타나게 한다.
 if ('IntersectionObserver' in window && !reduceMotion.matches) {
@@ -143,14 +181,33 @@ const checkField = (input) => {
   input.setAttribute('aria-invalid', String(errorText !== ''));
   return errorText === '';
 };
+// Formspree 공개 폼 URL만 허용한다. 설정이 없으면 전송하지 않는다.
+const getContactEndpoint = () => {
+  const endpoint = (form.dataset.endpoint || '').trim();
+  return /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(endpoint) ? endpoint : '';
+};
+const contactNote = document.querySelector('#contact-note');
+const submitButton = form.querySelector('button[type="submit"]');
+const updateContactNote = () => {
+  contactNote.textContent = getContactEndpoint()
+    ? '입력 내용은 문의 전달을 위해 Formspree를 통해 전송됩니다.'
+    : '아직 이메일 수신 설정이 완료되지 않아 실제 발송되지 않습니다.';
+};
+updateContactNote();
+submitButton.disabled = false;
+const setFormStatus = (state, message = '') => {
+  successMessage.dataset.state = state;
+  successMessage.textContent = message;
+};
+let sending = false;
 form.addEventListener('input', (event) => {
   if (Object.hasOwn(rules, event.target.name)) checkField(event.target);
-  successMessage.textContent = '';
+  if (!sending) setFormStatus('idle');
 });
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  // 연속 제출에서 이전 성공 안내가 남지 않도록 초기화한다.
-  successMessage.textContent = '';
+  if (sending) return;
+  setFormStatus('idle');
   const { name, email, message } = form.elements;
   const fields = [name, email, message];
   const results = fields.map(checkField);
@@ -158,9 +215,45 @@ form.addEventListener('submit', (event) => {
     fields[results.indexOf(false)].focus();
     return;
   }
-  successMessage.textContent = `${name.value.trim()}님, 메시지 입력이 정상적으로 완료되었어요! (실제 발송되지 않습니다.)`;
-  form.reset();
-  fields.forEach((field) => field.removeAttribute('aria-invalid'));
+  const endpoint = getContactEndpoint();
+  if (!endpoint) {
+    setFormStatus('error', '입력 검증은 통과했지만 이메일 수신 설정이 필요합니다. 메시지는 전송되지 않았습니다.');
+    return;
+  }
+  // FormData는 필드가 비활성화되기 전에 생성한다.
+  const data = new FormData(form);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  sending = true;
+  submitButton.disabled = true;
+  submitButton.textContent = '전송 중...';
+  fields.forEach((field) => field.disabled = true);
+  form.setAttribute('aria-busy', 'true');
+  setFormStatus('sending', '메시지를 전송하고 있습니다.');
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: data,
+      signal: controller.signal
+    });
+    if (!response.ok) {
+      setFormStatus('error', '전송 요청이 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    setFormStatus('success', '메시지 전송 요청이 정상적으로 접수되었습니다.');
+    form.reset();
+    fields.forEach((field) => field.removeAttribute('aria-invalid'));
+  } catch {
+    setFormStatus('error', '전송 결과를 확인하지 못했습니다. 중복 전송을 피하려면 잠시 후 다시 시도해 주세요.');
+  } finally {
+    clearTimeout(timeout);
+    sending = false;
+    submitButton.disabled = false;
+    submitButton.textContent = '보내기';
+    fields.forEach((field) => field.disabled = false);
+    form.setAttribute('aria-busy', 'false');
+  }
 });
 
 // 7. GitHub API: 상태 변경 → 해당 UI 렌더링
@@ -201,15 +294,25 @@ const renderProjects = () => {
   } else if (status === 'empty') {
     projectList.innerHTML = '<p class="status">표시할 프로젝트가 없습니다.</p>';
   } else {
+    languageFilter.querySelectorAll('.filter-button').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.language === filter));
+    });
     const filtered = repos.filter((repo) => !filter || repo.language === filter);
     projectList.innerHTML = filtered.length ? filtered.map(createCard).join('') : '<p class="status">선택한 언어의 프로젝트가 없습니다.</p>';
   }
 };
 const updateLanguageOptions = (repos) => {
   const languages = [...new Set(repos.map((repo) => repo.language))].sort();
-  // 실제 DOM 요소로 옵션을 만들면 언어 이름을 안전하게 표시할 수 있다.
-  languageFilter.replaceChildren(new Option('전체 언어', ''));
-  languages.forEach((language) => languageFilter.add(new Option(language, language)));
+  // API 언어 목록을 버튼으로 생성하고 textContent로 안전하게 표시한다.
+  languageFilter.replaceChildren(...['', ...languages].map((language) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'filter-button';
+    button.dataset.language = language;
+    button.textContent = language || '전체 언어';
+    button.setAttribute('aria-pressed', String(language === ''));
+    return button;
+  }));
 };
 const fetchProjects = async () => {
   setProjectState({ status: 'loading', filter: '', repos: [] });
@@ -248,7 +351,9 @@ const fetchProjects = async () => {
 projectList.addEventListener('click', (event) => {
   if (event.target.closest('.retry-btn')) fetchProjects();
 });
-languageFilter.addEventListener('change', (event) => {
-  setProjectState({ filter: event.target.value });
+languageFilter.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter-button');
+  if (!button || !languageFilter.contains(button)) return;
+  setProjectState({ filter: button.dataset.language });
 });
 fetchProjects();
